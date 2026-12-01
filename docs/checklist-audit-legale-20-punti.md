@@ -81,3 +81,10 @@ Tutti gli HTML applicativi elencati nell'albero e i principali JS di produzione 
 5. Nessun tracker, pubblico CRM, pagamento o trattamento salute attivato. Approvazione finale e verifica PR prima del merge. Gli altri domini non sono stati modificati.
 
 Documenti: [bozza privacy e tracciamenti](bozza-privacy-crm-tracciamenti-2026-12-01.md), [adempimenti commerciali, diritti e fornitori](adempimenti-commerciali-diritti-e-fornitori.md), [verbale Brevo](verbale-brevo-2026-12-01.md).
+
+
+### Esiti QA e correzioni accessibilità (1 dicembre 2026)
+- Run [46658022623](https://github.com/Robyboscia/sito-personale/actions/runs/46658022623): banner/CMP 3 profili PASS, blocco invio moduli 7/7 PASS, audit automatico 23 pagine: zero immagini senza alt, zero richieste verso tracker noti, zero errori JS rilevati. Test offline con risorse esterne intercettate: non sostituisce verifica live.
+- Axe ha rilevato contrasti insufficienti e nomi accessibili discordanti. Correzioni mirate in `87f08fb` e nel commit successivo; serve rilettura report del nuovo run, verifica manuale tastiera/lettore schermo e risoluzione di eventuali residui. Non dichiarare WCAG conforme.
+- Font Cormorant Garamond e Plus Jakarta Sans: licenze upstream aggiunte in `fonts/`; riferimento licenza CookieConsent in `docs/licenses/` (versione CDN effettiva da confermare).
+- Restano bloccanti verifica reale Brevo (modulo, consenso pixel, template, quota, parità #1/#2), DPA/retention dei fornitori, conferma fiscale e commerciale, verifiche live e approvazione pubblicazione. Checkout, pixel e pubblici personalizzati non attivati. Nessun merge.

@@ -17,3 +17,6 @@ jobs:
       - run: node --test scripts/test-shop-cart.mjs scripts/test-shop-orders.mjs scripts/test-order-store.mjs scripts/test-stripe-checkout.mjs scripts/test-shop-http.mjs
       - run: node --check integrations/shop/preview.mjs
       - run: node --check integrations/shop/checkout-ui.mjs
+      - run: npm install --no-save --no-package-lock playwright@1.65.2
+      - run: npx playwright install --with-deps chromium
+      - run: node --test scripts/test-shop-browser.mjs

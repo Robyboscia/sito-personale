@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
+<meta http-equiv="Content-Security-Policy" content="form-action 'none'; object-src 'none'; base-uri 'self'">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Assetto Biologico™ — Dott. Roberto Boscia</title>
@@ -1991,7 +1992,7 @@
         </div>
         <div class="value-total">
           <div>
-            <div class="value-total-label">Investimento per il percorso</div>
+            <div class="value-total-label">Prezzo indicato per il percorso · prenotazioni sospese</div>
             
           </div>
           <div>
@@ -2155,8 +2156,8 @@
           </div>
         </div>
 
-        <h3 style="font-family:'Cormorant Garamond',serif; font-size:clamp(1.5rem,3vw,2rem); font-weight:700; color:#0A1C52; margin-bottom:.4rem; line-height:1.2;">Contatti temporaneamente sospesi</h3>
-        <p style="font-size:.88rem; color:#64748B; margin-bottom:.5rem;">Prima chiamata conoscitiva (15 min) gratuita — decidi solo dopo. I contatti via email rimangono sospesi fino all'attivazione di una casella professionale verificata.</p>
+        <h3 style="font-family:'Cormorant Garamond',serif; font-size:clamp(1.5rem,3vw,2rem); font-weight:700; color:#0A1C52; margin-bottom:.4rem; line-height:1.2;">Prenotazioni temporaneamente sospese</h3>
+        <p style="font-size:.88rem; color:#64748B; margin-bottom:.5rem;">Le prenotazioni del percorso restano sospese. Per informazioni generali puoi usare la pagina Contatti; nessun acquisto è possibile qui.</p>
 
         <!-- Prezzo -->
         <div style="display:inline-flex; align-items:center; gap:.6rem; background:#F2F6FF; border:1px solid rgba(27,58,140,.12); border-radius:8px; padding:.5rem 1rem; margin-bottom:1.8rem;">
@@ -2183,16 +2184,16 @@
             <label for="message">Una domanda generale (facoltativa)</label>
             <textarea id="message" name="message" maxlength="500" placeholder="Per esempio: vorrei conoscere come funziona la prima chiamata. Non inserire referti né dettagli sanitari." disabled></textarea>
           </div>
-          <p style="font-size:.8rem;line-height:1.7;color:#536b83;margin:1rem 0"><strong>Prima di proseguire:</strong> leggi come vengono gestiti i dati nella <a href="../privacy/index.html" style="color:#1B3A8C;text-decoration:underline">informativa Privacy</a> e le informazioni sui <a href="../cookie/index.html" style="color:#1B3A8C;text-decoration:underline">cookie</a>. La funzione di invio email non è ancora disponibile e i campi del modulo sono disabilitati.</p>
-          <button type="submit" class="form-submit" disabled>Contatti temporaneamente non disponibili</button>
-          <p id="contact-form-status" role="status" aria-live="polite" style="font-size:.85rem;line-height:1.65;color:#1B3A8C;background:#F2F6FF;border-left:3px solid #C9923A;padding:.75rem 1rem;margin-top:.95rem;">L'email professionale non è ancora disponibile. Questo modulo resta disabilitato e non invia richieste.</p>
+          <p style="font-size:.8rem;line-height:1.7;color:#536b83;margin:1rem 0"><strong>Prima di proseguire:</strong> leggi come vengono gestiti i dati nella <a href="../privacy/index.html" style="color:#1B3A8C;text-decoration:underline">informativa Privacy</a> e le informazioni sui <a href="../cookie/index.html" style="color:#1B3A8C;text-decoration:underline">cookie</a>. Il modulo di prenotazione non invia email e i suoi campi sono disabilitati.</p>
+          <button type="submit" class="form-submit" disabled>Modulo di prenotazione non disponibile</button>
+          <p id="contact-form-status" role="status" aria-live="polite" style="font-size:.85rem;line-height:1.65;color:#1B3A8C;background:#F2F6FF;border-left:3px solid #C9923A;padding:.75rem 1rem;margin-top:.95rem;">Questo modulo resta disabilitato e non invia richieste. Per informazioni generali usa la pagina Contatti.</p>
           <p style="text-align:center;font-size:.8rem;line-height:1.7;margin-top:.8rem;">
-            <a id="contact-direct-email" href="../privacy/index.html" style="font-weight:700;color:#1B3A8C;text-decoration:underline;">Privacy e recapito postale</a>
+            <a id="contact-direct-email" href="../contatti/index.html" style="font-weight:700;color:#1B3A8C;text-decoration:underline;">Contatti per informazioni generali</a>
           </p>
           <p style="font-size:.75rem;line-height:1.6;color:#64748B;margin-top:.65rem;">Non inserire dati sanitari, informazioni mediche riservate o referti in questo modulo o nelle email ordinarie.</p>
           <p style="text-align:center; font-size:.75rem; color:#94A3B8; margin-top:.8rem; line-height:1.6;">
             Assetto Biologico™ non sostituisce esami clinici e non diagnostica malattie.<br>
-            Contatto email in aggiornamento · <a href="../privacy/index.html">Informazioni sul titolare</a>
+            <a href="../contatti/index.html">Contatti</a> · <a href="../privacy/index.html">Informazioni sul titolare</a>
           </p>
         </form>
       </div>

@@ -13,7 +13,8 @@ const pages=['/','/chi-sono/','/assetto-biologico/','/laboratorio-del-sonno/','/
 const tracker=/google-analytics\.com|googletagmanager\.com|doubleclick\.net|googleadservices\.com|connect\.facebook\.net|facebook\.com\/tr|analytics\.tiktok\.com|business-api\.tiktok\.com/i;
 async function setup(context,requests){
  await context.route('**/*',async r=>{
-  const u=new URL(r.request().url());requests.push({origin:u.origin,path:u.pathname,method:r.request().method(),tracker:tracker.test(u.href)});
+  const u=new URL(r.request().url());requests.push({origin:u.origin,path:u.pathname,method:r.request().method(),tracker:tracker.test(u.href),probe:u.searchParams.has('qa_sentinel')});
+  if(u.searchParams.has('qa_sentinel'))return r.abort();
   if(u.origin===ORIGIN)return r.continue();
   if(u.hostname==='cdn.jsdelivr.net'&&u.pathname.endsWith('/cookieconsent.esm.js'))return r.fulfill({path:cmpJS,contentType:'text/javascript',headers:{'access-control-allow-origin':'*'}});
   if(u.hostname==='cdn.jsdelivr.net'&&u.pathname.endsWith('/cookieconsent.css'))return r.fulfill({path:cmpCSS,contentType:'text/css',headers:{'access-control-allow-origin':'*'}});
@@ -49,21 +50,34 @@ async function consent(engine,profile){
 }
 async function nativeSubmit(){
  const browser=await chromium.launch({headless:true});
- try{
- const ctx=await browser.newContext({javaScriptEnabled:false,serviceWorkers:'block'});
- const requests=[];await setup(ctx,requests);const results=[];
- for(const url of tools){
-  const p=await ctx.newPage();await p.goto(BASE+url,{waitUntil:'domcontentloaded'});
-  const n=await p.locator('form').count();assert.ok(n>0,url+' forms exist');
-  const csp=await p.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
-  assert.ok(csp.includes("form-action 'none'")&&csp.includes("connect-src 'none'"),url+' CSP');
-  const before=requests.length;
-  for(let i=0;i<n;i++)await p.locator('form').nth(i).evaluate(f=>{const input=document.createElement('input');input.name='qa_sentinel';input.value='TEST_ONLY';f.append(input);HTMLFormElement.prototype.submit.call(f)});
-  await p.waitForTimeout(150);
-  assert.equal(p.url(),BASE+url,url+' no native navigation');assert.equal(requests.length,before,url+' no submission requests');
-  results.push({url,forms:n,pass:true});await p.close();
- }
- await ctx.close();return results;
+ try {
+  const ctx=await browser.newContext({javaScriptEnabled:false,serviceWorkers:'block'});
+  const requests=[];await setup(ctx,requests);const results=[];
+  for(const url of tools){
+   const initial=await ctx.newPage();await initial.goto(BASE+url,{waitUntil:'load'});
+   const n=await initial.locator('form').count();assert.ok(n>0,url+' forms exist');
+   const csp=await initial.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
+   assert.ok(csp.includes("form-action 'none'")&&csp.includes("connect-src 'none'"),url+' CSP');
+   await initial.close();
+   for(let i=0;i<n;i++){
+    const p=await ctx.newPage();await p.goto(BASE+url,{waitUntil:'load'});
+    const before=requests.filter(r=>r.probe).length;
+    // Use page.evaluate and schedule the native attempt after returning, not a
+    // locator action that waits on the blocked navigation. Fresh page per form.
+    await p.evaluate(index=>{
+     const f=document.forms[index];if(!f)throw Error('missing form');
+     const input=document.createElement('input');input.name='qa_sentinel';input.value='TEST_ONLY';f.append(input);
+     // Force a local GET probe even if the form has a different default method.
+     f.method='get';f.action=location.origin+location.pathname;
+     setTimeout(()=>HTMLFormElement.prototype.submit.call(f),30);
+    },i);
+    await p.waitForTimeout(350);
+    assert.equal(requests.filter(r=>r.probe).length,before,url+' no submission requests');
+    assert.equal(p.url(),BASE+url,url+' no native navigation');
+    results.push({url,form:i+1,pass:true});await p.close();
+   }
+  }
+  await ctx.close();return results;
  }finally{await browser.close()}
 }
 async function access(){
@@ -95,9 +109,11 @@ async function access(){
  }finally{await browser.close()}
 }
 (async()=>{
- const consentResults=[];for(const [e,p] of profiles)consentResults.push(await consent(e,p));
- const blocked=await nativeSubmit();
- const accessibility=await access();
- assert.equal(accessibility.trackerRequests.length,0,'no known tracker requests across audited pages');
- console.log(JSON.stringify({consentResults,blocked,accessibility},null,2));
+ const consentResults=[],errors=[];
+ for(const [e,p] of profiles)try{const result=await consent(e,p);consentResults.push(result);console.error('CMP PASS',p)}catch(err){errors.push({stage:'CMP',profile:p,error:String(err.message)});console.error(err.stack||err)}
+ let blocked=[],accessibility=null;
+ try{blocked=await nativeSubmit();console.error('CSP native submit PASS',blocked.length)}catch(err){errors.push({stage:'CSP',error:String(err.message)});console.error(err.stack||err)}
+ try{accessibility=await access();assert.equal(accessibility.trackerRequests.length,0,'no known tracker requests across audited pages')}catch(err){errors.push({stage:'accessibility',error:String(err.message)});console.error(err.stack||err)}
+ console.log(JSON.stringify({consentResults,blocked,accessibility,errors},null,2));
+ if(errors.length)process.exitCode=1;
 })().catch(e=>{console.error(e.stack||e);process.exitCode=1});

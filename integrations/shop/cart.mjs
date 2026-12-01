@@ -4,6 +4,15 @@ export const catalog = Object.freeze([
   Object.freeze({id:'mp-3',name:'Mental Pro — 3 confezioni',units:3,cents:11700}),
   Object.freeze({id:'mp-6',name:'Mental Pro — 6 confezioni',units:6,cents:22200})
 ]);
+export function readSavedCart(raw) {
+ try {
+  const parsed = JSON.parse(raw);
+  if (!Array.isArray(parsed) || parsed.length > catalog.length) return [];
+  return cartSummary(parsed).lines.map(({id, quantity}) => ({id, quantity}));
+ } catch {
+  return [];
+ }
+}
 export function cartSummary(items) {
   if (!Array.isArray(items)) throw new TypeError('Carrello non valido');
   const quantities = new Map();

@@ -1,8 +1,8 @@
 name: Shop offline QA
 on:
   push:
-    branches: ['shop/cart-prototype']
-    paths: ['integrations/shop/**','scripts/test-shop-cart.mjs','.github/workflows/shop-qa.yml']
+    branches: ['shop/cart-prototype', 'dev/shop-checkout']
+    paths: ['integrations/shop/**','scripts/test-*.mjs','.github/workflows/shop-qa.yml']
 permissions:
   contents: read
 jobs:
@@ -13,6 +13,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
-      - run: node --test scripts/test-shop-cart.mjs
+          node-version: '24'
+      - run: node --test scripts/test-shop-cart.mjs scripts/test-shop-orders.mjs scripts/test-order-store.mjs scripts/test-stripe-checkout.mjs scripts/test-shop-http.mjs
       - run: node --check integrations/shop/preview.mjs
+      - run: node --check integrations/shop/checkout-ui.mjs

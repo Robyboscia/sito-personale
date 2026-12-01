@@ -212,7 +212,7 @@
       b.type = "button";
       b.className = "sd-day" + (entry ? " is-done" : "") + (i === current ? " is-current" : "");
       b.textContent = String(i+1).padStart(2,"0");
-      b.setAttribute("aria-label","Giorno "+(i+1)+(entry?" registrato":" da compilare"));
+      b.setAttribute("aria-label","Giorno "+String(i+1).padStart(2,"0")+(entry?" registrato":" da compilare"));
       b.setAttribute("aria-pressed",String(i === current));
       b.title = "Giorno "+(i+1)+(entry?" — registrato":" — vuoto");
       b.addEventListener("click",()=>openDay(i));

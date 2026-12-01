@@ -39,8 +39,8 @@ body.book-page{background:#e9dfcc;color:#1d2b37}
 .book-page .bk-statement{background:#f6f2e9;color:#263743}
 .book-page .bk-statement-layout{display:grid;grid-template-columns:minmax(130px,.26fr) minmax(0,1fr);gap:62px;padding:102px 0 112px}
 .book-page .bk-statement-index{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;border-right:1px solid #cfbfab;padding-right:24px;min-height:310px}
-.book-page .bk-statement-index span{font:italic 105px Georgia,serif;color:#ceb58c;line-height:1}
-.book-page .bk-statement-index small{font-size:10px;letter-spacing:.13em;line-height:1.6;color:#886d47;font-weight:700}
+.book-page .bk-statement-index span{font:italic 105px Georgia,serif;color:#805d32;line-height:1}
+.book-page .bk-statement-index small{font-size:10px;letter-spacing:.13em;line-height:1.6;color:#70502b;font-weight:700}
 .book-page .bk-statement-copy h2{max-width:950px;margin:18px 0 31px}
 .book-page .bk-statement-copy h2 em{color:#987047}
 .book-page .bk-statement-copy>p:not(.bk-kicker){font-size:17px;line-height:1.82;color:#56636c;max-width:800px;margin:0 0 31px}
@@ -76,9 +76,11 @@ body.book-page{background:#e9dfcc;color:#1d2b37}
 .book-page .bk-final-grid{display:grid;grid-template-columns:1.1fr .85fr;gap:clamp(40px,8vw,115px);align-items:center;padding:103px 0}
 .book-page .bk-final h2{margin:18px 0 0}
 .book-page .bk-final h2 em{color:#90683b}
-.book-page .bk-final-grid>div:last-child p{font-size:17px;line-height:1.83;color:#52606a;margin:0 0 25px}
-.book-page .bk-final-grid small{display:block;margin-top:20px;line-height:1.65;color:#667075;font-size:11px}
+.book-page .bk-final-grid>div:last-child p{font-size:17px;line-height:1.83;color:#394b56;margin:0 0 25px}
+.book-page .bk-final-grid small{display:block;margin-top:20px;line-height:1.65;color:#47565d;font-size:11px}
 @media(max-width:1110px){.book-page .home-nav-desktop{display:none!important}.book-page .home-mobile-menu{display:block;position:relative}.book-page .home-mobile-menu summary{list-style:none;cursor:pointer;padding:10px 14px;color:#edcb92;border:1px solid #bd9559;font-size:13px}.book-page .home-mobile-menu summary::-webkit-details-marker{display:none}.book-page .home-mobile-menu summary span{margin-left:9px}.book-page .home-mobile-menu nav{position:absolute;right:0;top:calc(100% + 10px);width:min(82vw,300px);margin:0;padding:10px;display:flex;flex-direction:column;align-items:stretch;gap:0;min-height:0;background:#0d1b2b;border:1px solid #bf9969;box-shadow:0 18px 30px #0007}.book-page .home-mobile-menu nav a{padding:12px;color:#f1dcb9;text-decoration:none;font-size:14px;border-bottom:1px solid #ffffff1a}}
 @media(max-width:760px){.book-page .bk-hero-grid{grid-template-columns:1fr;gap:24px;padding:52px 0 60px}.book-page .bk-hero h1{font-size:clamp(48px,10vw,75px)}.book-page .bk-book-stage{min-height:425px}.book-page .bk-original-cover{max-height:380px}.book-page .bk-statement-layout{grid-template-columns:1fr;gap:25px;padding:79px 0}.book-page .bk-statement-index{min-height:0;flex-direction:row;align-items:center;border-right:0;border-bottom:1px solid #cfbfab;padding:0 0 15px}.book-page .bk-statement-index span{font-size:64px}.book-page .bk-reader-route>.home-wrap{padding:79px 0}.book-page .bk-reader-head,.book-page .bk-final-grid{grid-template-columns:1fr;gap:25px}.book-page .bk-route-row{grid-template-columns:39px 95px 1fr;gap:15px}.book-page .bk-route-icon{height:92px}.book-page .bk-route-action{grid-column:3;justify-self:start}.book-page .bk-final-grid{padding:78px 0}}
 @media(max-width:500px){.book-page .bk-hero-actions{align-items:stretch;flex-direction:column}.book-page .bk-main-button{width:100%}.book-page .bk-inline-link{align-self:flex-start}.book-page .bk-book-stage{min-height:365px}.book-page .bk-original-cover{max-height:330px;max-width:250px}.book-page .bk-hero-footer{font-size:9px}.book-page .bk-statement-line{grid-template-columns:1fr;gap:8px}.book-page .bk-route-row{grid-template-columns:28px 66px 1fr;gap:12px}.book-page .bk-route-number{font-size:23px}.book-page .bk-route-icon{height:75px}.book-page .bk-route-icon-read span{font-size:32px}.book-page .bk-route-icon-tool span{font-size:32px}.book-page .bk-route-body strong{font-size:24px}.book-page .bk-route-body small{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.book-page .bk-main-button,.book-page .bk-route-row{transition:none}}
+
+.book-page .bk-statement-copy .bk-kicker,.book-page .bk-final-grid .bk-kicker{color:#6c4a26}

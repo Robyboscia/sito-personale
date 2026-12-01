@@ -1,0 +1,35 @@
+name: QA portale legale (bozza)
+on:
+  pull_request:
+    paths:
+      - '**/*.html'
+      - 'assets/cookie-consent.js'
+      - '**/*.css'
+      - 'scripts/test-legal-release.cjs'
+      - '.github/workflows/legal-release-qa.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright vanilla-cookieconsent@3 axe-core
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Audit offline del branch
+        run: |
+          python3 -m http.server 9876 --bind 127.0.0.1 > /tmp/legal-qa.log 2>&1 &
+          for i in $(seq 1 20); do curl --fail --silent http://127.0.0.1:9876/ >/dev/null && break; sleep 1; done
+          node scripts/test-legal-release.cjs > legal-qa.json
+          cat legal-qa.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: legal-qa
+          path: legal-qa.json
+          if-no-files-found: warn
+          retention-days: 30

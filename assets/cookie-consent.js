@@ -16,8 +16,10 @@ window.gtag('consent', 'default', {
   wait_for_update: 500
 });
 function syncGoogleConsent() {
-  const analytics = CookieConsent.acceptedCategory('analytics');
-  const marketing = CookieConsent.acceptedCategory('marketing');
+  // Neither purpose has a configured, approved tracking provider in this release.
+  // Saved preferences alone do not authorize any future tag.
+  const analytics = false;
+  const marketing = false;
   window.gtag('consent', 'update', {
     analytics_storage: analytics ? 'granted' : 'denied',
     ad_storage: marketing ? 'granted' : 'denied',
@@ -26,6 +28,8 @@ function syncGoogleConsent() {
   });
 }
 CookieConsent.run({
+  // A new revision is mandatory before enabling a new purpose or provider.
+  revision: 1,
   onConsent: syncGoogleConsent,
   onChange: syncGoogleConsent,
   guiOptions: { consentModal: { layout: 'box', position: 'bottom right', equalWeightButtons: true }, preferencesModal: { layout: 'box' } },
@@ -40,7 +44,7 @@ CookieConsent.run({
       it: {
         consentModal: {
           title: 'La tua privacy conta',
-          description: 'Utilizziamo tecnologie necessarie al funzionamento del sito. Analisi statistiche e pubblicità personalizzata saranno attivate solo con il tuo consenso, quando disponibili. Puoi scegliere liberamente.',
+          description: 'Utilizziamo tecnologie necessarie al funzionamento del sito. Le funzioni di statistica e marketing sono in preparazione e non vengono attivate da questa scelta. Se verranno introdotte, ti chiederemo una nuova scelta informata. Puoi rifiutare i trattamenti facoltativi.',
           acceptAllBtn: 'Accetta tutti',
           acceptNecessaryBtn: 'Rifiuta non necessari',
           showPreferencesBtn: 'Personalizza',
@@ -55,8 +59,8 @@ CookieConsent.run({
           sections: [
             { title: 'Come utilizziamo i cookie', description: 'Puoi modificare la scelta in qualsiasi momento dal link Preferenze cookie nel sito.' },
             { title: 'Necessari', description: 'Tecnologie indispensabili per il funzionamento del sito e per ricordare la tua scelta.', linkedCategory: 'necessary' },
-            { title: 'Statistiche (non ancora attive)', description: 'Eventuali strumenti di misurazione, come Google Analytics, saranno collegati solo dopo configurazione e consenso.', linkedCategory: 'analytics' },
-            { title: 'Marketing (non ancora attivo)', description: 'Eventuali pixel Meta, Google Ads e TikTok saranno collegati solo dopo configurazione e consenso.', linkedCategory: 'marketing' },
+            { title: 'Statistiche (non ancora attive)', description: 'Google Analytics non è attivo in questa versione. Prima di introdurlo sarà richiesta una nuova scelta informata.', linkedCategory: 'analytics' },
+            { title: 'Marketing (non ancora attivo)', description: 'Meta, Google Ads e TikTok non sono attivi in questa versione. Prima di introdurli sarà richiesta una nuova scelta informata.', linkedCategory: 'marketing' },
             { title: 'Informazioni', description: 'Consulta <a href="/privacy/">Privacy Policy</a> e <a href="/cookie/">Cookie Policy</a>.' }
           ]
         }

@@ -1,7 +1,9 @@
 <!doctype html>
 <html lang="it">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; frame-src 'none'; object-src 'none'; base-uri 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Diario del Sonno digitale | Laboratorio del Sonno — Roberto Boscia</title>
 <meta name="description" content="Compila un diario del sonno digitale di 14 giorni, osserva orari, risvegli e durata stimata del riposo ed esporta le tue annotazioni.">
 <meta name="theme-color" content="#0a2730">
@@ -19,6 +21,7 @@
 <script src="../diario.js" defer></script>
 </head>
 <body class="home-v2 detail-page detail-lab sleep-tool">
+<noscript><p role="status">Per usare questo strumento occorre JavaScript. I campi non vengono inviati al server: riattiva JavaScript prima di compilare.</p></noscript>
 <a class="home-skip" href="#contenuto">Vai al contenuto</a>
 <header class="home-header">
 <div class="home-header-inner">

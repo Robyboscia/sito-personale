@@ -23,13 +23,16 @@ async function setup(context,requests){
 async function consent(engine,profile){
  const browser=await engine.launch({headless:true});
  try {
-  const ctx=await browser.newContext({... (profile==='desktop'?{viewport:{width:1440,height:900}}:devices[profile]),locale:'it-IT',serviceWorkers:'block'});
+  const ctx=await browser.newContext({... (profile==='desktop'?{viewport:{width:1440,height:900},userAgent:devices['Desktop Chrome'].userAgent}:devices[profile]),locale:'it-IT',serviceWorkers:'block'});
+  // Emulate a normal visitor: CookieConsent hides its UI from crawler/automation UAs by default.
+  await ctx.addInitScript(()=>Object.defineProperty(navigator,'webdriver',{get:()=>false,configurable:true}));
   const requests=[];await setup(ctx,requests);const p=await ctx.newPage();
+  p.on('pageerror',e=>console.error('CMP page error',profile,e.message));
   const response=await p.goto(BASE+'/',{waitUntil:'domcontentloaded'});assert.equal(response.status(),200);
   await p.waitForFunction(()=>window.siteCookieConsent&&window.gtag&&window.dataLayer);
   const deny=()=>p.evaluate(()=>{const a=window.dataLayer.filter(x=>x[0]==='consent').at(-1)?.[2];return !!a&&['analytics_storage','ad_storage','ad_user_data','ad_personalization'].every(k=>a[k]==='denied')});
   assert.equal(await deny(),true,'default denied');
-  await p.getByRole('button',{name:'Rifiuta non necessari',exact:true}).click();
+  try{await p.getByRole('button',{name:'Rifiuta non necessari',exact:true}).click({timeout:10000})}catch(e){console.error('CMP UI',profile,await p.locator('button').allTextContents(),await p.evaluate(()=>({ua:navigator.userAgent,webdriver:navigator.webdriver,cc:!!window.siteCookieConsent})));throw e}
   assert.equal(await deny(),true,'reject denied');
   await p.reload({waitUntil:'domcontentloaded'});await p.waitForFunction(()=>window.siteCookieConsent&&window.gtag);
   assert.equal(await deny(),true,'reload denied');
@@ -66,7 +69,7 @@ async function nativeSubmit(){
 async function access(){
  const browser=await chromium.launch({headless:true});const findings=[];
  try {
- const context=await browser.newContext({viewport:{width:1440,height:900},locale:'it-IT',serviceWorkers:'block'});const requests=[];await setup(context,requests);
+ const context=await browser.newContext({viewport:{width:1440,height:900},userAgent:devices['Desktop Chrome'].userAgent,locale:'it-IT',serviceWorkers:'block'});await context.addInitScript(()=>Object.defineProperty(navigator,'webdriver',{get:()=>false,configurable:true}));const requests=[];await setup(context,requests);
  for(const url of pages){
   const p=await context.newPage();const errors=[];p.on('pageerror',e=>errors.push(String(e.message).slice(0,200)));
   const response=await p.goto(BASE+url,{waitUntil:'domcontentloaded'});

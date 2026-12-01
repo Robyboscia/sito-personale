@@ -3,6 +3,13 @@ on:
   pull_request:
     paths:
       - 'laboratorio-del-sonno/**'
+      - 'assets/freebie-newsletter.js'
+      - 'assets/freebie-cta.css'
+      - 'index.html'
+      - 'autovalutazione/index.html'
+      - 'risorse/guida-sette-giorni-sonno/index.html'
+      - 'contatti/index.html'
+      - 'scripts/test-newsletter-links.cjs'
       - 'scripts/test-diari-privacy.cjs'
       - '.github/workflows/diari-privacy-qa.yml'
 permissions:
@@ -22,3 +29,4 @@ jobs:
           python3 -m http.server 9876 --bind 127.0.0.1 > /tmp/diari-qa-server.log 2>&1 &
           for i in $(seq 1 20); do curl --fail --silent http://127.0.0.1:9876/ >/dev/null && break; sleep 1; done
           node scripts/test-diari-privacy.cjs
+          node scripts/test-newsletter-links.cjs

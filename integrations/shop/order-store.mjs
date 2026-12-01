@@ -11,13 +11,33 @@ export function openOrderStore(path) {
    CREATE TABLE IF NOT EXISTS stripe_events (
      id TEXT PRIMARY KEY, order_id TEXT NOT NULL REFERENCES orders(id)
    );
-   CREATE TABLE IF NOT EXISTS order_events (
-     seq INTEGER PRIMARY KEY,
-     source_id TEXT NOT NULL UNIQUE REFERENCES stripe_events(id),
-     order_id TEXT NOT NULL REFERENCES orders(id),
-     kind TEXT NOT NULL CHECK(kind IN ('payment.paid', 'payment.failed'))
-   );
  `);
+ const eventSchema = `
+   CREATE TABLE order_events (
+     seq INTEGER PRIMARY KEY,
+     source_id TEXT NOT NULL UNIQUE,
+     order_id TEXT NOT NULL REFERENCES orders(id),
+     kind TEXT NOT NULL CHECK(kind IN ('payment.paid', 'payment.failed', 'order.shipped'))
+   )
+ `;
+ db.exec('BEGIN IMMEDIATE');
+ try {
+   const existing = db.prepare("SELECT sql FROM sqlite_master WHERE name = 'order_events' AND type = 'table'").get();
+   if (!existing) db.exec(eventSchema);
+   else if (!existing.sql.includes("'order.shipped'")) {
+     db.exec(`
+       ALTER TABLE order_events RENAME TO order_events_previous;
+       ${eventSchema};
+       INSERT INTO order_events SELECT seq, source_id, order_id, kind FROM order_events_previous;
+       DROP TABLE order_events_previous;
+     `);
+   }
+   db.exec('COMMIT');
+ } catch (error) {
+   db.exec('ROLLBACK');
+   db.close();
+   throw error;
+ }
  const get = db.prepare('SELECT * FROM orders WHERE id = ?');
  const insert = db.prepare('INSERT OR IGNORE INTO orders (id, snapshot) VALUES (?, ?)');
  const bind = db.prepare('UPDATE orders SET session_id = ?, checkout_url = ? WHERE id = ? AND session_id IS NULL');
@@ -87,6 +107,19 @@ export function openOrderStore(path) {
        throw new RangeError('Invalid event window');
      }
      return readEvents.all(cursor, limit).map(row => ({...row}));
+   },
+   markShipped(id) {
+     return transaction(() => {
+       const row = get.get(id);
+       if (!row) throw new Error('Order not found');
+       const order = orderOf(row);
+       if (order.mode !== 'test' || order.status !== 'test_paid') throw new Error('Order must be paid');
+       if (order.fulfillment === 'shipped') return order;
+       const next = {...order, fulfillment:'shipped'};
+       save.run(JSON.stringify(next), id);
+       enqueue.run('shipment:' + id, id, 'order.shipped');
+       return next;
+     });
    },
    close() { db.close(); }
  };

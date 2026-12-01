@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {mkdtempSync, rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
+import {DatabaseSync} from 'node:sqlite';
 import test from 'node:test';
 import {openOrderStore} from '../integrations/shop/order-store.mjs';
 import {createTestOrder} from '../integrations/shop/orders.mjs';
@@ -14,6 +15,7 @@ test('checkout binding and consumed webhook survive reopening the database', () 
  let store = openOrderStore(path);
  try {
    store.reserve(order);
+   assert.throws(() => store.markShipped(order.id), /must be paid/);
    assert.throws(() => store.reserve({...order, shippingCents:0}), /contents changed/);
    store.bindSession(order.id, 'cs_test_a', url);
    assert.throws(() => store.bindSession(order.id, 'cs_test_b', url), /Conflicting/);
@@ -33,6 +35,33 @@ test('checkout binding and consumed webhook survive reopening the database', () 
      {seq:1,eventId:'evt_1',orderId:order.id,kind:'payment.paid'}
    ]);
    assert.deepEqual(store.eventsAfter(1), []);
+   assert.equal(store.markShipped(order.id).fulfillment, 'shipped');
+   store.markShipped(order.id);
+   assert.deepEqual(store.eventsAfter(1), [
+     {seq:2,eventId:'shipment:' + order.id,orderId:order.id,kind:'order.shipped'}
+   ]);
+ } finally {
+   store.close();
+   rmSync(dir, {recursive:true, force:true});
+ }
+});
+
+test('upgrading an existing payment event table retains consumer cursors', () => {
+ const dir = mkdtempSync(join(tmpdir(), 'docboscia-migrate-'));
+ const path = join(dir, 'orders.sqlite');
+ const old = new DatabaseSync(path);
+ old.exec(`
+   CREATE TABLE orders (id TEXT PRIMARY KEY, snapshot TEXT, session_id TEXT, checkout_url TEXT);
+   CREATE TABLE order_events (seq INTEGER PRIMARY KEY, source_id TEXT, order_id TEXT, kind TEXT);
+   INSERT INTO orders VALUES ('order_a', '{}', NULL, NULL);
+   INSERT INTO order_events VALUES (9, 'evt_a', 'order_a', 'payment.paid');
+ `);
+ old.close();
+ const store = openOrderStore(path);
+ try {
+   assert.deepEqual(store.eventsAfter(8), [
+     {seq:9,eventId:'evt_a',orderId:'order_a',kind:'payment.paid'}
+   ]);
  } finally {
    store.close();
    rmSync(dir, {recursive:true, force:true});

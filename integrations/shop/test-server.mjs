@@ -40,7 +40,7 @@ export function shopServer({checkout, origin}) {
        return res.end(bytes);
      }
      if (req.method === 'GET' && path === '/api/shop-test/status') return send(200, {enabled:true});
-     if (req.method === 'POST' && path === '/api/shop-test/checkout') {
+     if (req.method === 'POST' && ['/api/shop-test/checkout', '/api/shop-test/order-status'].includes(path)) {
        if (req.headers.origin !== site.origin) return send(403, {error:'Origine non autorizzata'});
        if (req.headers['content-type']?.split(';')[0] !== 'application/json') {
          return send(415, {error:'Formato non supportato'});
@@ -48,8 +48,15 @@ export function shopServer({checkout, origin}) {
        let input;
        try { input = JSON.parse(await body(req)); }
        catch { return send(400, {error:'Richiesta non valida'}); }
-       if (!input || !Array.isArray(input.items) || input.items.length > 30 ||
-           !/^[a-f0-9-]{36}$/.test(input.id ?? '')) return send(400, {error:'Carrello non valido'});
+       if (!input || typeof input.id !== 'string' ||
+           !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(input.id)) {
+         return send(400, {error:'Ordine non valido'});
+       }
+       if (path === '/api/shop-test/order-status') {
+         const status = await checkout.status(input.id);
+         return status ? send(200, {status}) : send(404, {error:'Ordine non trovato'});
+       }
+       if (!Array.isArray(input.items) || input.items.length > 30) return send(400, {error:'Carrello non valido'});
        return send(200, await checkout.start(input));
      }
      if (req.method === 'POST' && path === '/api/shop-test/webhook') {

@@ -41,6 +41,10 @@ export function openOrderStore(path) {
      });
    },
    checkoutUrl(id) { return get.get(id)?.checkout_url; },
+   status(id) {
+     const row = get.get(id);
+     return row?.session_id ? orderOf(row).status : null;
+   },
    bindSession(id, session, url) {
      return transaction(() => {
        bind.run(session, url, id);

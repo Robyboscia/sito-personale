@@ -11,18 +11,21 @@ test('checkout survives reload and retries on desktop and mobile', async t => {
  const origin = 'http://127.0.0.1:49183';
  const destination = 'https://checkout.stripe.com/test-fixture';
  const calls = [];
+ let orderStatus = 'awaiting_test_payment';
  const server = shopServer({origin, checkout:{
    start(input) {
      calls.push(input);
      if (calls.length % 2 === 1) throw new Error('Simulated upstream failure');
      return {url:destination};
-   }
+   },
+   status(id) { assert.equal(id,calls.at(-1).id); return orderStatus; }
  }}).listen(49183, '127.0.0.1');
  t.after(() => new Promise(resolve => server.close(resolve)));
  await once(server, 'listening');
  const browser = await chromium.launch({executablePath:process.env.SHOP_CHROMIUM_PATH});
  try {
    for (const profile of [{viewport:{width:1366,height:768}}, devices['Pixel 7']]) {
+     orderStatus = 'awaiting_test_payment';
      const context = await browser.newContext(profile);
      await context.route('**/*', route => {
        const url = route.request().url();
@@ -43,12 +46,17 @@ test('checkout survives reload and retries on desktop and mobile', async t => {
      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
      await checkout.click();
      await page.getByText('Checkout di test non disponibile. Riprova tra poco.').waitFor();
+     await page.reload();
+     await checkout.waitFor();
      await checkout.click();
      await page.waitForURL(destination);
      assert.deepEqual(calls.at(-1), calls.at(-2));
      assert.deepEqual(calls.at(-1).items, [{id:'mp-1',quantity:1}]);
      await page.goto(origin + '/negozio-test/?esito=ritorno');
-     await page.getByText(/Lo stato dell’ordine dipende dalla conferma/).waitFor();
+     await page.getByText(/Pagamento di test in attesa di conferma/).waitFor();
+     orderStatus = 'test_paid';
+     await page.reload();
+     await page.getByText('Pagamento di test confermato.',{exact:true}).waitFor();
      await context.close();
    }
  } finally {

@@ -10,6 +10,7 @@ test('test storefront serves the cart and scopes checkout and webhook requests',
  let starts = 0;
  const checkout = {
    start(value) { starts++; assert.deepEqual(value,input); return {url}; },
+   status(id) { return id === input.id ? 'test_paid' : null; },
    receive(raw, sig) { assert.equal(raw.toString(),'{"fixture":true}'); assert.equal(sig,'fixture'); }
  };
  const server = shopServer({checkout, origin}).listen(49182,'127.0.0.1');
@@ -24,6 +25,11 @@ test('test storefront serves the cart and scopes checkout and webhook requests',
  assert.deepEqual(await (await post(endpoint, JSON.stringify(input),
    {'Content-Type':'application/json', origin})).json(),{url});
  assert.equal(starts,1);
+ const lookup = '/api/shop-test/order-status';
+ const headers = {'Content-Type':'application/json', origin};
+ assert.deepEqual(await (await post(lookup, JSON.stringify({id:input.id}),headers)).json(),
+   {status:'test_paid'});
+ assert.equal((await post(lookup, JSON.stringify({id:'00000000-0000-0000-0000-000000000000'}),headers)).status,404);
  const webhook = '/api/shop-test/webhook';
  assert.equal((await post(webhook,'{"fixture":true}',{})).status,400);
  assert.equal((await post(webhook,'{"fixture":true}',{'stripe-signature':'fixture'})).status,200);

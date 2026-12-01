@@ -63,5 +63,5 @@ export function testCheckout({Stripe, apiKey, store, webhookSecret, origin, ship
        amount:session.amount_total, status:'succeeded'});
    });
  }
- return {start, receive};
+ return {start, receive, status:id => store.status(id)};
 }

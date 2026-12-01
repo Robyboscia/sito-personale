@@ -24,6 +24,7 @@ test('checkout binding and consumed webhook survive reopening the database', () 
    store.close();
    store = openOrderStore(path);
    assert.equal(store.checkoutUrl(order.id), url);
+   assert.equal(store.status(order.id), 'test_paid');
    assert.deepEqual(store.updateSession(order.id, 'cs_test_a', 'evt_1',
      () => assert.fail('Duplicate event ran again')), paid);
  } finally {

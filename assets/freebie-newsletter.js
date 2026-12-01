@@ -5,12 +5,14 @@
   if (!confirmedBrevoSignupUrl) return;
   let url;
   try { url = new URL(confirmedBrevoSignupUrl); } catch { return; }
-  if (url.protocol !== 'https:') return;
+  if (url.origin !== 'https://509774ab.sibforms.com' || !url.pathname.startsWith('/serve/') || url.username || url.password || url.search || url.hash) return;
   document.querySelectorAll('[data-brevo-newsletter-link]').forEach((link) => {
     link.href = url.href;
     link.hidden = false;
     link.rel = 'noopener noreferrer';
     link.target = '_blank';
+    link.referrerPolicy = 'no-referrer';
   });
+  document.querySelectorAll('[data-brevo-newsletter-panel]').forEach((panel) => { panel.hidden = false; });
   document.querySelectorAll('[data-brevo-newsletter-pending]').forEach((node) => { node.hidden = true; });
 })();

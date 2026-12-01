@@ -11,6 +11,12 @@ export function openOrderStore(path) {
    CREATE TABLE IF NOT EXISTS stripe_events (
      id TEXT PRIMARY KEY, order_id TEXT NOT NULL REFERENCES orders(id)
    );
+   CREATE TABLE IF NOT EXISTS order_events (
+     seq INTEGER PRIMARY KEY,
+     source_id TEXT NOT NULL UNIQUE REFERENCES stripe_events(id),
+     order_id TEXT NOT NULL REFERENCES orders(id),
+     kind TEXT NOT NULL CHECK(kind IN ('payment.paid', 'payment.failed'))
+   );
  `);
  const get = db.prepare('SELECT * FROM orders WHERE id = ?');
  const insert = db.prepare('INSERT OR IGNORE INTO orders (id, snapshot) VALUES (?, ?)');
@@ -18,6 +24,11 @@ export function openOrderStore(path) {
  const seen = db.prepare('SELECT order_id FROM stripe_events WHERE id = ?');
  const record = db.prepare('INSERT INTO stripe_events (id, order_id) VALUES (?, ?)');
  const save = db.prepare('UPDATE orders SET snapshot = ? WHERE id = ?');
+ const enqueue = db.prepare('INSERT INTO order_events (source_id, order_id, kind) VALUES (?, ?, ?)');
+ const readEvents = db.prepare(`
+   SELECT seq, source_id AS eventId, order_id AS orderId, kind
+   FROM order_events WHERE seq > ? ORDER BY seq LIMIT ?
+ `);
  const orderOf = row => JSON.parse(row.snapshot);
  const transaction = fn => {
    db.exec('BEGIN IMMEDIATE');
@@ -59,11 +70,23 @@ export function openOrderStore(path) {
        const previous = seen.get(event);
        if (previous?.order_id === id) return orderOf(row);
        if (previous) throw new Error('Conflicting Stripe event');
-       const next = update(orderOf(row));
+       const current = orderOf(row);
+       const next = update(current);
        save.run(JSON.stringify(next), id);
        record.run(event, id);
+       if (current.status !== next.status) {
+         if (next.status === 'test_paid') enqueue.run(event, id, 'payment.paid');
+         if (next.status === 'test_payment_failed') enqueue.run(event, id, 'payment.failed');
+       }
        return next;
      });
+   },
+   eventsAfter(cursor = 0, limit = 100) {
+     if (!Number.isSafeInteger(cursor) || cursor < 0 ||
+         !Number.isSafeInteger(limit) || limit < 1 || limit > 100) {
+       throw new RangeError('Invalid event window');
+     }
+     return readEvents.all(cursor, limit).map(row => ({...row}));
    },
    close() { db.close(); }
  };

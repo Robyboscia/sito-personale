@@ -19,6 +19,7 @@ test('checkout binding and consumed webhook survive reopening the database', () 
    assert.throws(() => store.bindSession(order.id, 'cs_test_b', url), /Conflicting/);
    assert.throws(() => store.updateSession(order.id, 'cs_test_b', 'evt_1', () => order), /not bound/);
    assert.throws(() => store.updateSession(order.id, 'cs_test_a', 'evt_1', () => { throw Error('retry'); }), /retry/);
+   assert.deepEqual(store.eventsAfter(), []);
    const paid = {...order, status:'test_paid'};
    store.updateSession(order.id, 'cs_test_a', 'evt_1', () => paid);
    store.close();
@@ -27,6 +28,11 @@ test('checkout binding and consumed webhook survive reopening the database', () 
    assert.equal(store.status(order.id), 'test_paid');
    assert.deepEqual(store.updateSession(order.id, 'cs_test_a', 'evt_1',
      () => assert.fail('Duplicate event ran again')), paid);
+   store.updateSession(order.id, 'cs_test_a', 'evt_2', value => value);
+   assert.deepEqual(store.eventsAfter(), [
+     {seq:1,eventId:'evt_1',orderId:order.id,kind:'payment.paid'}
+   ]);
+   assert.deepEqual(store.eventsAfter(1), []);
  } finally {
    store.close();
    rmSync(dir, {recursive:true, force:true});

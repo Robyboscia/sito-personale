@@ -11,3 +11,11 @@ Usare Node 24 e installare il pacchetto ufficiale `stripe@23.2.0` nell'ambiente 
 L'interfaccia è su `http://127.0.0.1:8789/negozio-test/`. Inoltrare gli eventi del sandbox a `/api/shop-test/webhook`. La pagina di ritorno non conferma il pagamento. La conferma richiede un evento verificato e la corrispondenza tra sessione, valuta e totale dell'ordine.
 
 Questo server ascolta solo in loopback. Non contiene istruzioni di distribuzione pubblica.
+
+Il registro interno `eventsAfter(cursor, limit)` restituisce le transizioni
+`payment.paid` e `payment.failed` in ordine di sequenza. Scrittura dell'ordine,
+deduplicazione del webhook e registrazione della transizione condividono la stessa
+transazione SQLite. Le righe contengono solo ID tecnici, sequenza e tipo: nessun
+indirizzo email, payload Stripe o dato sanitario. Un futuro consumatore deve
+salvare il proprio cursore dopo l'elaborazione e deduplicare per `eventId`.
+Il registro non è esposto via HTTP e non invia email né iscrive contatti.

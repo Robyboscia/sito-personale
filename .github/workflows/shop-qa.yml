@@ -2,7 +2,7 @@ name: Shop offline QA
 on:
   push:
     branches: ['shop/cart-prototype']
-    paths: ['integrations/shop/**','scripts/test-shop-cart.mjs','.github/workflows/shop-qa.yml']
+    paths: ['integrations/shop/**','scripts/test-shop-*.mjs','.github/workflows/shop-qa.yml']
 permissions:
   contents: read
 jobs:
@@ -14,5 +14,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test scripts/test-shop-cart.mjs
-      - run: node --check integrations/shop/preview.mjs
+      - run: node --test scripts/test-shop-*.mjs
+      - run: for file in integrations/shop/*.mjs; do node --check "$file" || exit 1; done

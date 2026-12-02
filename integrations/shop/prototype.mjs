@@ -2,6 +2,7 @@ import {catalog,cartSummary} from './cart.mjs';
 import {simulateCheckout} from './checkout-test.mjs';
 import {recordTestShipment,testOrderMessage} from './fulfillment-test.mjs';
 const quantities = new Map();
+const paidOrders=new Map();
 let paidOrder=null;
 let attempt=0;
 const money = new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'});
@@ -60,15 +61,27 @@ label.append(select);
 const result=el('p');result.setAttribute('role','status');
 panel.append(el('p','Spedizione di prova: 0 € (solo fixture tecnica, non tariffa commerciale).'),label,result);
 const fulfillment=el('section');
-fulfillment.append(el('h2','Ultimo ordine pagato (test)'));
+fulfillment.append(el('h2','Ordini pagati (test)'));
+const orderLabel=el('label','Seleziona ordine ');
+const orderSelect=el('select');
+orderLabel.append(orderSelect);
+orderSelect.addEventListener('change',()=>{paidOrder=paidOrders.get(orderSelect.value)||null;renderFulfillment();});
+fulfillment.append(orderLabel);
 const orderStatus=el('p');orderStatus.setAttribute('role','status');
 const messages=el('div');
 const ship=button('Registra spedizione simulata',()=>{
  if(!paidOrder)return;
  paidOrder=recordTestShipment(paidOrder,{mode:'test',orderId:paidOrder.id,shipmentId:'ship_'+paidOrder.id});
+ paidOrders.set(paidOrder.id,paidOrder);
  renderFulfillment();
 });
 function renderFulfillment(){
+ orderSelect.replaceChildren();
+ for(const order of paidOrders.values()){
+  const option=el('option',order.id);option.value=order.id;orderSelect.append(option);
+ }
+ orderSelect.disabled=paidOrders.size===0;
+ if(paidOrder)orderSelect.value=paidOrder.id;
  ship.disabled=!paidOrder||paidOrder.fulfillmentStatus==='test_shipped';
  messages.replaceChildren();
  orderStatus.textContent=paidOrder?paidOrder.id+' — pagamento confermato; '+(ship.disabled?'spedizione registrata':'in attesa di spedizione'):'Nessun ordine pagato.';
@@ -85,7 +98,7 @@ renderFulfillment();
 checkout.addEventListener('click',()=>{
  try{
   const {order,outcome}=simulateCheckout({id:'demo_'+(++attempt),items:[...quantities].map(([id,quantity])=>({id,quantity})),shippingCents:0,outcome:select.value});
-  if(outcome==='succeeded'){paidOrder=order;quantities.clear();render();renderFulfillment();}
+  if(outcome==='succeeded'){paidOrder=order;paidOrders.set(order.id,order);quantities.clear();render();renderFulfillment();}
   result.textContent='Simulazione '+outcome+' — '+order.id+' — '+fmt(order.total)+' — '+order.status+'. Nessun pagamento reale.';
  }catch{result.textContent='Simulazione non riuscita. Controlla il carrello.';}
 });

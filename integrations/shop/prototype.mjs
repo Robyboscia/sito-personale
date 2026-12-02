@@ -1,6 +1,8 @@
 import {catalog,cartSummary} from './cart.mjs';
 import {simulateCheckout} from './checkout-test.mjs';
+import {recordTestShipment,testOrderMessage} from './fulfillment-test.mjs';
 const quantities = new Map();
+let paidOrder=null;
 let attempt=0;
 const money = new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'});
 const fmt = cents => money.format(cents/100);
@@ -57,11 +59,33 @@ for(const [value,title] of [['succeeded','Riuscito'],['failed','Fallito'],['canc
 label.append(select);
 const result=el('p');result.setAttribute('role','status');
 panel.append(el('p','Spedizione di prova: 0 € (solo fixture tecnica, non tariffa commerciale).'),label,result);
+const fulfillment=el('section');
+fulfillment.append(el('h2','Ultimo ordine pagato (test)'));
+const orderStatus=el('p');orderStatus.setAttribute('role','status');
+const messages=el('div');
+const ship=button('Registra spedizione simulata',()=>{
+ if(!paidOrder)return;
+ paidOrder=recordTestShipment(paidOrder,{mode:'test',orderId:paidOrder.id,shipmentId:'ship_'+paidOrder.id});
+ renderFulfillment();
+});
+function renderFulfillment(){
+ ship.disabled=!paidOrder||paidOrder.fulfillmentStatus==='test_shipped';
+ messages.replaceChildren();
+ orderStatus.textContent=paidOrder?paidOrder.id+' — pagamento confermato; '+(ship.disabled?'spedizione registrata':'in attesa di spedizione'):'Nessun ordine pagato.';
+ if(!paidOrder)return;
+ for(const kind of (ship.disabled?['payment','shipment']:['payment'])){
+  const message=testOrderMessage(paidOrder,kind);
+  messages.append(el('h3',message.subject),el('p',message.text));
+ }
+}
+fulfillment.append(orderStatus,ship,el('p','Anteprima messaggi in testo semplice: nessun invio.'),messages);
+panel.append(fulfillment);
 checkout.parentElement.append(panel);
+renderFulfillment();
 checkout.addEventListener('click',()=>{
  try{
   const {order,outcome}=simulateCheckout({id:'demo_'+(++attempt),items:[...quantities].map(([id,quantity])=>({id,quantity})),shippingCents:0,outcome:select.value});
-  if(outcome==='succeeded'){quantities.clear();render();}
+  if(outcome==='succeeded'){paidOrder=order;quantities.clear();render();renderFulfillment();}
   result.textContent='Simulazione '+outcome+' — '+order.id+' — '+fmt(order.total)+' — '+order.status+'. Nessun pagamento reale.';
  }catch{result.textContent='Simulazione non riuscita. Controlla il carrello.';}
 });

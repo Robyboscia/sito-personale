@@ -1,5 +1,7 @@
 import {catalog,cartSummary} from './cart.mjs';
+import {simulateCheckout} from './checkout-test.mjs';
 const quantities = new Map();
+let attempt=0;
 const money = new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'});
 const fmt = cents => money.format(cents/100);
 const el = (tag,text) => {const node=document.createElement(tag);if(text!==undefined)node.textContent=text;return node};
@@ -22,6 +24,8 @@ for(const p of catalog){
  article.append(add);catalogNode.append(article);
 }
 function render(){
+ checkout.disabled=quantities.size===0;
+ result.textContent='';
  const active=document.activeElement?.dataset?.control;
  const summary=cartSummary([...quantities].map(([id,quantity])=>({id,quantity})));
  cartNode.replaceChildren();
@@ -41,4 +45,25 @@ function render(){
  if(active){const replacement=[...cartNode.querySelectorAll('button')].find(b=>b.dataset.control===active);(replacement||document.querySelector('#clear')).focus();}
 }
 document.querySelector('#clear').addEventListener('click',()=>{quantities.clear();render();status.textContent='Carrello svuotato.'});
+const checkout=document.querySelector('button[disabled]');
+checkout.textContent='Simula checkout';
+const panel=el('section');
+panel.append(el('h2','Checkout offline'));
+const label=el('label','Esito simulato ');
+const select=el('select');
+for(const [value,title] of [['succeeded','Riuscito'],['failed','Fallito'],['cancelled','Annullato']]){
+ const option=el('option',title);option.value=value;select.append(option);
+}
+label.append(select);
+const result=el('p');result.setAttribute('role','status');
+panel.append(el('p','Spedizione di prova: 0 € (solo fixture tecnica, non tariffa commerciale).'),label,result);
+checkout.parentElement.append(panel);
+checkout.addEventListener('click',()=>{
+ try{
+  const {order,outcome}=simulateCheckout({id:'demo_'+(++attempt),items:[...quantities].map(([id,quantity])=>({id,quantity})),shippingCents:0,outcome:select.value});
+  if(outcome==='succeeded'){quantities.clear();render();}
+  result.textContent='Simulazione '+outcome+' — '+order.id+' — '+fmt(order.total)+' — '+order.status+'. Nessun pagamento reale.';
+ }catch{result.textContent='Simulazione non riuscita. Controlla il carrello.';}
+});
+
 render();

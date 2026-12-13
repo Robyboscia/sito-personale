@@ -18,3 +18,10 @@ Gli esiti offline e simulati riguardano il perimetro indicato. Nessun merge, ril
 - Consenso al tracciamento per contatto attivo. Monitoraggio dei contatti con consenso sconosciuto impostato su No.
 - Nelle impostazioni transazionali, «Tracciamento anonimo delle email?» è impostato su No. I log di tutti i mittenti e le anteprime sono conservati per un mese. Pixel e link dei singoli modelli, DPA e applicabilità delle impostazioni al singolo flusso richiedono un riscontro dedicato.
 - Verifica in sola lettura. Nessuna automazione attivata, nessuna email inviata.
+
+
+## Riscontro sui messaggi di prova già consegnati
+
+Lettura del MIME HTML in Gmail il 13 dicembre, limitata ai due messaggi del test staging del 1 dicembre. Nel DOI delle 22:50 e nel benvenuto delle 22:55 compaiono, ciascuno, due riferimenti immagine sul percorso `/tr/op/` del dominio di recapito, di cui almeno uno con dimensione dichiarata di un pixel. Sullo stesso dominio il DOI contiene un collegamento `/tr/cl/`; il benvenuto ne contiene tre. Le richieste ai pixel e i reindirizzamenti non sono stati eseguiti. I dati dei destinatari e gli URL individuali non sono riportati.
+
+Il riscontro riguarda i messaggi storici e prova la presenza dei riferimenti HTML. Le impostazioni correnti e il comportamento di un nuovo invio non possono essere dedotti dal MIME del 1 dicembre. Prima del rilascio, verificare il comportamento attuale su un recapito di collaudo autorizzato nel quadro dell’approvazione sul tracking. Nessun nuovo invio o modifica a Brevo.

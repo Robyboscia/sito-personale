@@ -113,7 +113,21 @@ async function access(){
  for(const [e,p] of profiles)try{const result=await consent(e,p);consentResults.push(result);console.error('CMP PASS',p)}catch(err){errors.push({stage:'CMP',profile:p,error:String(err.message)});console.error(err.stack||err)}
  let blocked=[],accessibility=null;
  try{blocked=await nativeSubmit();console.error('CSP native submit PASS',blocked.length)}catch(err){errors.push({stage:'CSP',error:String(err.message)});console.error(err.stack||err)}
- try{accessibility=await access();assert.equal(accessibility.trackerRequests.length,0,'no known tracker requests across audited pages')}catch(err){errors.push({stage:'accessibility',error:String(err.message)});console.error(err.stack||err)}
+ try {
+  accessibility=await access();
+  assert.equal(accessibility.trackerRequests.length,0,'no known tracker requests across audited pages');
+  for (const page of accessibility.findings) {
+   if (page.axeError || page.missingAlt || page.violations.length) {
+    errors.push({
+     stage:'accessibility', url:page.url, axeError:page.axeError,
+     missingAlt:page.missingAlt, violations:page.violations.map(({id})=>id)
+    });
+   }
+  }
+ } catch(err) {
+  errors.push({stage:'accessibility',error:String(err.message)});
+  console.error(err.stack||err);
+ }
  console.log(JSON.stringify({consentResults,blocked,accessibility,errors},null,2));
  if(errors.length)process.exitCode=1;
 })().catch(e=>{console.error(e.stack||e);process.exitCode=1});

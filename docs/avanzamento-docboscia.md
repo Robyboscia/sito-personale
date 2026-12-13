@@ -1,14 +1,12 @@
 # Avanzamento tecnico DocBoscia
 
-Questo registro coordina i cantieri. I dettagli operativi restano nelle checklist e nei verbali collegati.
+Aggiornato il 13 dicembre 2026. Il portale resta in pre-lancio. Le modifiche del sito sono in [PR #30](https://github.com/Robyboscia/sito-personale/pull/30), aperta in bozza. Lo shop di prova è isolato sul ramo `dev/shop-checkout`.
 
-| Cantiere | Evidenza verificata | Prossimo incremento |
+| Cantiere | Evidenza verificata | Verifica ancora aperta |
 | --- | --- | --- |
-| Negozio | Base shop/cart-prototype be9a9d7. Nove test locali carrello/ordini passati. Il modello attuale è offline. | Adattatore Checkout solo test, importi dal catalogo server, persistenza e riconciliazione webhook. |
-| CRM | PR #30 aperta in bozza, base 040f181, quattro check GitHub riusciti. Otto prove Brevo già conservate nel verbale. | Separare gli eventi di ordine dal marketing. Verificare revoca e prova dei consensi senza invii reali. |
-| Privacy | Disponibile la checklist dei venti punti. Le modifiche legali seguono l'approvazione per punto. | Riesaminare i flussi nuovi e verificare documenti e impostazioni effettive dei fornitori. |
-| QA | Test unitari negozio eseguiti localmente. Controlli CI CRM, questionari, diari e audit risultano verdi sulla base indicata. | Verificare le nuove integrazioni, poi eseguire QA mobile, accessibilità e regressioni. |
+| Shop Stripe | Suite offline passata al commit `9c1d7b2`. Il webhook HTTP con firma sintetica calcolata dall’SDK aggiorna SQLite, gestisce una riconsegna una sola volta e mantiene distinti pagamento e spedizione di prova. Il carrello è stato provato su desktop e Pixel 7. [CI shop](https://github.com/Robyboscia/sito-personale/actions/runs/49167490257) | Checkout ospitato e consegna webhook dal provider nella sandbox autorizzata. Il connettore richiede una nuova autenticazione. |
+| CRM Brevo | Otto prove di TEST #2 archiviate. Il 1 dicembre il collegamento dallo staging ha portato allo stesso modulo Brevo. Il nuovo DOI è arrivato alle 22:50 e un benvenuto è arrivato dopo la conferma alle 22:55. TEST #2 è stata poi disattivata. Il canale Contatti è un collegamento email indipendente. [Verbale Brevo](verbale-brevo-2026-12-01.md) | Consegna Contatti nel client e nella casella professionale. Verifiche autorizzate su #1, modello effettivo, conservazione e impostazioni di monitoraggio Brevo. La QA simulata del modulo di servizio copre rifiuto del destinatario, Turnstile e minimizzazione. |
+| GDPR tecnico | CMP e licenza ospitati sul sito. Chromium ha confermato il caricamento dalla stessa origine su 12 pagine. La CI legale ha verificato rifiuto, revoca e default denied su tre profili, sette tentativi di invio bloccati e assenza di richieste verso tracker noti nelle pagine esaminate. [QA CMP locale](https://github.com/Robyboscia/sito-personale/actions/runs/49169446072) | DPA, conservazione e impostazioni effettive dei fornitori. Le modifiche ai testi legali vanno approvate per punto. [Checklist](checklist-audit-legale-20-punti.md) |
+| Accessibilità | QA automatica superata sul commit del CMP locale. Contrasto corretto su home, Mental Pro, Libro e Assetto Biologico. Verifica tastiera del menu e del collegamento «Vai al contenuto» passata in Chromium Pixel 7 e in CI sui profili iPhone SE (Chromium) e iPhone 13 (WebKit), commit `561ad7f`. [CI menu](https://github.com/Robyboscia/sito-personale/actions/runs/49169600083) | Revisione dei casi di contrasto non determinabili automaticamente e prova con lettore di schermo. |
 
-Riferimenti: [audit](checklist-audit-legale-20-punti.md), [piano Brevo](piano-brevo-nativo.md), [verbale Brevo](verbale-brevo-2026-12-01.md).
-
-Lo sviluppo negozio prosegue separatamente da CRM. Servono un ambiente di test Stripe autorizzato per il collaudo con il provider e decisioni commerciali/fiscali per i valori reali. Nessun rilascio o merge autorizzato.
+Gli esiti offline e simulati riguardano il perimetro indicato. Nessun merge, rilascio, invio ai clienti o pagamento reale.

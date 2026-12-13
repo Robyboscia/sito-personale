@@ -18,7 +18,7 @@ test('checkout survives reload and retries on desktop and mobile', async t => {
      if (calls.length % 2 === 1) throw new Error('Simulated upstream failure');
      return {url:destination};
    },
-   status(id) { assert.equal(id,calls.at(-1).id); return orderStatus; }
+   status(id) { assert.equal(id,calls.at(-1).id); return {status:orderStatus,shipped:orderStatus === 'test_paid'}; }
  }}).listen(49183, '127.0.0.1');
  t.after(() => new Promise(resolve => server.close(resolve)));
  await once(server, 'listening');
@@ -56,7 +56,7 @@ test('checkout survives reload and retries on desktop and mobile', async t => {
      await page.getByText(/Pagamento di test in attesa di conferma/).waitFor();
      orderStatus = 'test_paid';
      await page.reload();
-     await page.getByText('Pagamento di test confermato.',{exact:true}).waitFor();
+     await page.getByText('Pagamento di test confermato. Spedizione di test registrata.',{exact:true}).waitFor();
      await context.close();
    }
  } finally {

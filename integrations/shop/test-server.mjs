@@ -54,7 +54,7 @@ export function shopServer({checkout, origin}) {
        }
        if (path === '/api/shop-test/order-status') {
          const status = await checkout.status(input.id);
-         return status ? send(200, {status}) : send(404, {error:'Ordine non trovato'});
+         return status ? send(200, status) : send(404, {error:'Ordine non trovato'});
        }
        if (!Array.isArray(input.items) || input.items.length > 30) return send(400, {error:'Carrello non valido'});
        return send(200, await checkout.start(input));

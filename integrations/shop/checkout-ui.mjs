@@ -62,6 +62,9 @@ if (enabled) {
        test_payment_failed:'Pagamento di test non riuscito.'
      };
      status.textContent = Object.hasOwn(messages, result.status) ? messages[result.status] : 'Stato ordine non disponibile.';
+     if (result.status === 'test_paid' && result.shipped === true) {
+       status.textContent += ' Spedizione di test registrata.';
+     }
      if (result.status === 'test_paid' || result.status === 'test_payment_failed') {
        attempt = {...attempt, snapshot:null};
        try { sessionStorage.setItem(attemptKey, JSON.stringify(attempt)); } catch {}

@@ -74,7 +74,9 @@ export function openOrderStore(path) {
    checkoutUrl(id) { return get.get(id)?.checkout_url; },
    status(id) {
      const row = get.get(id);
-     return row?.session_id ? orderOf(row).status : null;
+     if (!row?.session_id) return null;
+     const order = orderOf(row);
+     return {status:order.status, shipped:order.fulfillment === 'shipped'};
    },
    bindSession(id, session, url) {
      return transaction(() => {

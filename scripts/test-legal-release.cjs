@@ -11,6 +11,11 @@ const profiles=[[chromium,'desktop'],[chromium,'iPhone SE'],[webkit,'iPhone 13']
 const tools=['/laboratorio-del-sonno/diario/','/laboratorio-del-sonno/strumenti/check-up/','/laboratorio-del-sonno/strumenti/caffeina/','/laboratorio-del-sonno/strumenti/diario-pro/','/laboratorio-del-sonno/strumenti/turnisti/'];
 const pages=['/','/chi-sono/','/assetto-biologico/','/laboratorio-del-sonno/','/autovalutazione/','/autovalutazione/strumento-digitalizzato/','/risorse/guida-sette-giorni-sonno/','/contatti/','/privacy/','/cookie/','/condizioni-uso/','/mental-pro/','/libro/','/accademia/','/accademia/diario-del-sonno/','/accademia/luce-e-ritmo-circadiano/','/accademia/wearable-e-sonno/','/shop/',...tools];
 const tracker=/google-analytics\.com|googletagmanager\.com|doubleclick\.net|googleadservices\.com|connect\.facebook\.net|facebook\.com\/tr|analytics\.tiktok\.com|business-api\.tiktok\.com/i;
+async function settleConsentModal(page){
+ await page.locator('#cc-main .cm').evaluate(async modal=>{
+  await Promise.allSettled(modal.getAnimations({subtree:true}).map(animation=>animation.finished));
+ });
+}
 async function setup(context,requests){
  await context.route('**/*',async r=>{
   const u=new URL(r.request().url());requests.push({origin:u.origin,path:u.pathname,method:r.request().method(),tracker:tracker.test(u.href),probe:u.searchParams.has('qa_sentinel')});
@@ -33,6 +38,14 @@ async function consent(engine,profile){
   await p.waitForFunction(()=>window.siteCookieConsent&&window.gtag&&window.dataLayer);
   const deny=()=>p.evaluate(()=>{const a=window.dataLayer.filter(x=>x[0]==='consent').at(-1)?.[2];return !!a&&['analytics_storage','ad_storage','ad_user_data','ad_personalization'].every(k=>a[k]==='denied')});
   assert.equal(await deny(),true,'default denied');
+  await p.getByRole('button',{name:'Rifiuta non necessari',exact:true}).waitFor({state:'visible'});
+  await settleConsentModal(p);
+  await p.evaluate(source=>(0,eval)(source),fs.readFileSync(axe,'utf8'));
+  const bannerContrast=await p.evaluate(async()=>{
+   const result=await window.axe.run('#cc-main .cm',{runOnly:['color-contrast']});
+   return result.violations.flatMap(rule=>rule.nodes.map(node=>node.target));
+  });
+  assert.deepEqual(bannerContrast,[],'visible consent banner contrast');
   try{await p.getByRole('button',{name:'Rifiuta non necessari',exact:true}).click({timeout:10000})}catch(e){console.error('CMP UI',profile,await p.locator('button').allTextContents(),await p.evaluate(()=>({ua:navigator.userAgent,webdriver:navigator.webdriver,cc:!!window.siteCookieConsent})));throw e}
   assert.equal(await deny(),true,'reject denied');
   await p.reload({waitUntil:'domcontentloaded'});await p.waitForFunction(()=>window.siteCookieConsent&&window.gtag);
@@ -89,9 +102,13 @@ async function access(){
   const response=await p.goto(BASE+url,{waitUntil:'load'});
   assert.equal(response.status(),200,url+' reachable');
   if(url==='/shop/') await p.waitForURL(BASE+'/mental-pro/',{waitUntil:'load'});
-  const reject=p.getByRole('button',{name:'Rifiuta non necessari',exact:true});
-  if(await reject.isVisible()){
-   await reject.click();
+  if(await p.locator('script[src$="/cookie-consent.js"]').count()){
+   await p.waitForFunction(()=>window.siteCookieConsent?.validConsent() ||
+    document.documentElement.classList.contains('show--consent'));
+  }
+  if(await p.locator('html.show--consent').count()){
+   await p.getByRole('button',{name:'Rifiuta non necessari',exact:true}).click();
+   await settleConsentModal(p);
    await p.locator('#cc-main .cm').waitFor({state:'hidden'});
   }
   const missingAlt=await p.locator('img:not([alt])').count();

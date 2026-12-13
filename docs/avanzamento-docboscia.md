@@ -10,3 +10,11 @@ Aggiornato il 13 dicembre 2026. Il portale resta in pre-lancio. Le modifiche del
 | Accessibilità | QA automatica superata sul commit del CMP locale. Contrasto corretto su home, Mental Pro, Libro e Assetto Biologico. Verifica tastiera del menu e del collegamento «Vai al contenuto» passata in Chromium Pixel 7 e in CI sui profili iPhone SE (Chromium) e iPhone 13 (WebKit), commit `561ad7f`. [CI menu](https://github.com/Robyboscia/sito-personale/actions/runs/49169600083) | Revisione dei casi di contrasto non determinabili automaticamente e prova con lettore di schermo. |
 
 Gli esiti offline e simulati riguardano il perimetro indicato. Nessun merge, rilascio, invio ai clienti o pagamento reale.
+
+
+## Impostazioni Brevo verificate il 13 dicembre
+
+- TEST #2 e Welcome message #1 risultano entrambe inattive. In #1 il trigger «Modulo inviato» è limitato alla Newsletter. Sono visibili due controlli con DOUBLE_OPT-IN e OPT_IN, i tre aggiornamenti degli attributi e il benvenuto. La versione configurata è 2026-11-13 e la fonte è Newsletter. L’ispezione non prova la parità integrale delle condizioni con TEST #2 o l’esecuzione di #1.
+- Consenso al tracciamento per contatto attivo. Monitoraggio dei contatti con consenso sconosciuto impostato su No.
+- Nelle impostazioni transazionali, «Tracciamento anonimo delle email?» è impostato su No. I log di tutti i mittenti e le anteprime sono conservati per un mese. Pixel e link dei singoli modelli, DPA e applicabilità delle impostazioni al singolo flusso richiedono un riscontro dedicato.
+- Verifica in sola lettura. Nessuna automazione attivata, nessuna email inviata.

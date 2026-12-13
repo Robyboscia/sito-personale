@@ -53,6 +53,18 @@ async function consent(engine,profile){
   await p.locator('[data-cookie-preferences]').first().click();
   await p.getByRole('button',{name:'Rifiuta non necessari',exact:true}).click();
   assert.equal(await deny(),true,'revocation denied');
+  if(profile!=='desktop'){
+   await p.getByRole('link',{name:'Vai al contenuto'}).press('Enter');
+   assert.equal(await p.evaluate(()=>document.activeElement.id),'inizio','skip link moves focus');
+   const toggle=p.locator('#menu-button');
+   await toggle.press('Enter');
+   assert.equal(await toggle.getAttribute('aria-expanded'),'true','menu opens via keyboard');
+   const firstLink=p.locator('#nav-items a').first();
+   await firstLink.press('Escape');
+   assert.equal(await toggle.getAttribute('aria-expanded'),'false','menu closes via Escape');
+   assert.equal(await p.evaluate(()=>document.activeElement.id),'menu-button','menu restores focus');
+   assert.equal(await firstLink.isVisible(),false,'closed menu hides links');
+  }
   assert.equal(requests.filter(x=>x.tracker).length,0,'no known tracker requests');
   const cookies=(await ctx.cookies()).map(c=>({name:c.name,domain:c.domain,path:c.path,expires:c.expires,secure:c.secure,sameSite:c.sameSite}));
   for(const name of ['cookieconsent.esm.js','cookieconsent.css']){

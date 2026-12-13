@@ -578,12 +578,13 @@
       font-style: italic;
       margin-top: 2rem !important;
     }
-    .closing-answer {
+    .closing-narrative p.closing-answer {
       font-size: 1.15em !important;
       font-weight: 700;
-      background: linear-gradient(135deg, #C9923A, #E8B96A);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      background-clip: text;
+      color: #f0c77e !important;
+      background: #0a1c52;
+      padding: .2em .5em;
+      border-radius: .3em;
     }
     .closing-list {
       display: flex; flex-direction: column; align-items: center;
@@ -1154,7 +1155,7 @@
     .spotlight-text h2 { color: var(--text-h); }
     .spotlight-tag { border-color: rgba(27,58,140,.2); color: var(--blue-btn); }
     .spotlight-tag:hover { border-color: var(--blue-btn); }
-    .product-name { background: linear-gradient(135deg, #1B3A8C, #3B6FD4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .product-name { background:none; color:#1b3a8c; -webkit-text-fill-color:currentColor; }
 
     /* Product block */
     .product-block { background: var(--page-white); border-top: 1px solid var(--border-c); }
@@ -1198,7 +1199,7 @@
     .value-row span:first-child { color: var(--text-body); }
     .value-total { border-top-color: rgba(27,58,140,.2); }
     .value-total-label { color: var(--text-muted); }
-    .value-total-amount { background: linear-gradient(135deg, #1B3A8C, #3B6FD4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .value-total-amount { background:none; color:#1b3a8c; -webkit-text-fill-color:currentColor; }
     .pricing-block p { color: var(--text-muted) !important; }
     .scarcity-note { background: rgba(27,58,140,.05); border-color: rgba(27,58,140,.15); color: var(--text-body); }
     .scarcity-note strong { color: var(--blue-btn); }
@@ -1971,7 +1972,7 @@
   <section class="pricing-block" id="investimento">
     <div class="pricing-inner">
       <p class="section-eyebrow" style="margin-bottom:.8rem;">Investimento</p>
-      <h2 class="section-heading gold-text">Cosa include</h2>
+      <h2 class="section-heading">Cosa include</h2>
       <p style="color:var(--gray); line-height:1.8; margin-bottom:2rem; font-size:.97rem;">Se tra due anni continuerai a sentirti così… sarai contento di aver aspettato? Quasi nessuno arriva qui dicendo: "Mi sento uguale a cinque anni fa." La storia è quasi sempre la stessa — un po' meno energia, un po' meno recupero, anno dopo anno. Vale la pena capirlo oggi, quando puoi ancora fare qualcosa con quell'informazione.</p>
 
       <div class="value-stack">
@@ -2152,17 +2153,17 @@
           </picture>
           <div>
             <div style="font-family:'Cormorant Garamond',serif; font-size:1.1rem; font-weight:700; color:#0A1C52; line-height:1.2;">Dott. Roberto Boscia</div>
-            <div style="font-size:.75rem; color:#64748B; letter-spacing:.04em; font-family:'Plus Jakarta Sans',sans-serif;">Farmacista · Nocera Inferiore (SA)</div>
+            <div style="font-size:.75rem; color:#455468; letter-spacing:.04em; font-family:'Plus Jakarta Sans',sans-serif;">Farmacista · Nocera Inferiore (SA)</div>
           </div>
         </div>
 
         <h3 style="font-family:'Cormorant Garamond',serif; font-size:clamp(1.5rem,3vw,2rem); font-weight:700; color:#0A1C52; margin-bottom:.4rem; line-height:1.2;">Prenotazioni temporaneamente sospese</h3>
-        <p style="font-size:.88rem; color:#64748B; margin-bottom:.5rem;">Le prenotazioni del percorso restano sospese. Per informazioni generali puoi usare la pagina Contatti; nessun acquisto è possibile qui.</p>
+        <p style="font-size:.88rem; color:#455468; margin-bottom:.5rem;">Le prenotazioni del percorso restano sospese. Per informazioni generali puoi usare la pagina Contatti; nessun acquisto è possibile qui.</p>
 
         <!-- Prezzo -->
         <div style="display:inline-flex; align-items:center; gap:.6rem; background:#F2F6FF; border:1px solid rgba(27,58,140,.12); border-radius:8px; padding:.5rem 1rem; margin-bottom:1.8rem;">
           <span style="font-family:'Cormorant Garamond',serif; font-size:1.6rem; font-weight:700; color:#0A1C52;">€ 497</span>
-          <span style="font-size:.75rem; color:#64748B; line-height:1.3;">Assetto Biologico™<br>4 sedute da 60 minuti</span>
+          <span style="font-size:.75rem; color:#455468; line-height:1.3;">Assetto Biologico™<br>4 sedute da 60 minuti</span>
         </div>
 
         <form class="contact-form" id="contact-form" style="--form-bg:#fff; --label-color:#0A1C52; --input-border:#CBD5E1; --input-focus:#1B3A8C;">
@@ -2190,7 +2191,7 @@
           <p style="text-align:center;font-size:.8rem;line-height:1.7;margin-top:.8rem;">
             <a id="contact-direct-email" href="../contatti/index.html" style="font-weight:700;color:#1B3A8C;text-decoration:underline;">Contatti per informazioni generali</a>
           </p>
-          <p style="font-size:.75rem;line-height:1.6;color:#64748B;margin-top:.65rem;">Non inserire dati sanitari, informazioni mediche riservate o referti in questo modulo o nelle email ordinarie.</p>
+          <p style="font-size:.75rem;line-height:1.6;color:#455468;margin-top:.65rem;">Non inserire dati sanitari, informazioni mediche riservate o referti in questo modulo o nelle email ordinarie.</p>
           <p style="text-align:center; font-size:.75rem; color:#475569; margin-top:.8rem; line-height:1.6;">
             Assetto Biologico™ non sostituisce esami clinici e non diagnostica malattie.<br>
             <a href="../contatti/index.html">Contatti</a> · <a href="../privacy/index.html">Informazioni sul titolare</a>

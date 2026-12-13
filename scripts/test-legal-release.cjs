@@ -86,10 +86,14 @@ async function access(){
  const context=await browser.newContext({viewport:{width:1440,height:900},userAgent:devices['Desktop Chrome'].userAgent,locale:'it-IT',serviceWorkers:'block'});await context.addInitScript(()=>Object.defineProperty(navigator,'webdriver',{get:()=>false,configurable:true}));const requests=[];await setup(context,requests);
  for(const url of pages){
   const p=await context.newPage();const errors=[];p.on('pageerror',e=>errors.push(String(e.message).slice(0,200)));
-  const response=await p.goto(BASE+url,{waitUntil:'domcontentloaded'});
+  const response=await p.goto(BASE+url,{waitUntil:'load'});
   assert.equal(response.status(),200,url+' reachable');
+  if(url==='/shop/') await p.waitForURL(BASE+'/mental-pro/',{waitUntil:'load'});
   const reject=p.getByRole('button',{name:'Rifiuta non necessari',exact:true});
-  if(await reject.isVisible())await reject.click();
+  if(await reject.isVisible()){
+   await reject.click();
+   await p.locator('#cc-main .cm').waitFor({state:'hidden'});
+  }
   const missingAlt=await p.locator('img:not([alt])').count();
   // Inject the test library, not a production dependency. Strict-CSP pages may
   // block injection; report that explicitly rather than calling them compliant.

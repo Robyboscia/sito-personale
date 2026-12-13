@@ -4,6 +4,7 @@ on:
     paths:
       - '**/*.html'
       - 'assets/cookie-consent.js'
+      - 'assets/vendor/**'
       - '**/*.css'
       - 'scripts/test-legal-release.cjs'
       - '.github/workflows/legal-release-qa.yml'
@@ -18,7 +19,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install --no-save --no-package-lock playwright vanilla-cookieconsent@3 axe-core
+      - run: npm install --no-save --no-package-lock playwright axe-core
       - run: npx playwright install --with-deps chromium webkit
       - name: Audit offline del branch
         run: |

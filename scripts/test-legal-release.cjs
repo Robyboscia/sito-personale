@@ -4,8 +4,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {chromium,webkit,devices}=require('playwright');
 const BASE=process.env.QA_BASE_URL||'http://127.0.0.1:9876', ORIGIN=new URL(BASE).origin;
-const cmpJS=path.resolve('node_modules/vanilla-cookieconsent/dist/cookieconsent.esm.js');
-const cmpCSS=path.resolve('node_modules/vanilla-cookieconsent/dist/cookieconsent.css');
+const cmpPath='/assets/vendor/cookieconsent-3.3.1/';
 const axe=path.resolve('node_modules/axe-core/axe.min.js');
 const profiles=[[chromium,'desktop'],[chromium,'iPhone SE'],[webkit,'iPhone 13']];
 const tools=['/laboratorio-del-sonno/diario/','/laboratorio-del-sonno/strumenti/check-up/','/laboratorio-del-sonno/strumenti/caffeina/','/laboratorio-del-sonno/strumenti/diario-pro/','/laboratorio-del-sonno/strumenti/turnisti/'];
@@ -21,8 +20,6 @@ async function setup(context,requests){
   const u=new URL(r.request().url());requests.push({origin:u.origin,path:u.pathname,method:r.request().method(),tracker:tracker.test(u.href),probe:u.searchParams.has('qa_sentinel')});
   if(u.searchParams.has('qa_sentinel'))return r.abort();
   if(u.origin===ORIGIN)return r.continue();
-  if(u.hostname==='cdn.jsdelivr.net'&&u.pathname.endsWith('/cookieconsent.esm.js'))return r.fulfill({path:cmpJS,contentType:'text/javascript',headers:{'access-control-allow-origin':'*'}});
-  if(u.hostname==='cdn.jsdelivr.net'&&u.pathname.endsWith('/cookieconsent.css'))return r.fulfill({path:cmpCSS,contentType:'text/css',headers:{'access-control-allow-origin':'*'}});
   return r.abort();
  });
 }
@@ -58,7 +55,11 @@ async function consent(engine,profile){
   assert.equal(await deny(),true,'revocation denied');
   assert.equal(requests.filter(x=>x.tracker).length,0,'no known tracker requests');
   const cookies=(await ctx.cookies()).map(c=>({name:c.name,domain:c.domain,path:c.path,expires:c.expires,secure:c.secure,sameSite:c.sameSite}));
-  await ctx.close();return {profile,pass:true,cookies,cdn:'CMP package served offline'};
+  for(const name of ['cookieconsent.esm.js','cookieconsent.css']){
+   assert.ok(requests.some(r=>r.origin===ORIGIN && r.path===cmpPath+name),name+' served from the site');
+   assert.equal(requests.some(r=>r.origin!==ORIGIN && r.path.endsWith('/'+name)),false,name+' never requested from a third party');
+  }
+  await ctx.close();return {profile,pass:true,cookies,cmp:'same origin'};
  }finally{await browser.close()}
 }
 async function nativeSubmit(){

@@ -8,7 +8,7 @@ Il 30 novembre TEST #2 ha superato otto prove sul solo indirizzo autorizzato: fi
 
 ## Verifiche prima del rilascio
 
-- [ ] Trasferire a #1 il trigger Modulo inviato limitato alla Newsletter, i due controlli DOI/OPT_IN/campagne e le tre scritture nel ramo A. Omettere solo indirizzo test e attesa di cinque minuti. Lasciare #1 inattiva e verificare la parità residua per ispezione.
+- [x] Welcome #1: trigger e filtri trasferiti. Parità residua verificata in sola lettura il 14 dicembre. Entrambe le automazioni sono inattive.
 - [ ] Verificare anteprima mobile del modulo aggiornato senza invii. Mantenere consenso esplicito, DOI e link privacy.
 - [ ] Mantenere newsletter volontaria, richieste via canale separato, guida ad accesso diretto e clienti fuori dal marketing automatico. Evitare passaggio di risposte, punteggi, diari o dati wearable.
 - [ ] Approvare una modifica privacy alla volta. Verificare DPA e trasferimenti per l'account, conservazione e tracking effettivi. Conservare evento DOI, revoca e testo/versione effettiva del consenso; la data di esecuzione del workflow non sostituisce il timestamp DOI. Revoca marketing e posta di servizio restano distinte.
@@ -24,3 +24,13 @@ Sul branch crm/brevo-newsletter, PR #30, è stata predisposta l'integrazione tec
 - Il collegamento è validato rispetto all'origine e al percorso configurati; i nuovi pannelli restano nascosti se non configurato. La guida stampabile non contiene il pannello newsletter.
 - Aggiunto scripts/test-newsletter-links.cjs alla QA browser esistente: 5 pagine × 3 profili desktop/mobile, navigazione intercettata localmente senza invii a Brevo. Verifica statica dei cinque collegamenti completata; esito del nuovo test browser da verificare nei run della PR. Non equivale a verifica mobile del modulo Brevo ospitato.
 - Nessuna modifica alle informative in questo intervento; DPA, conservazione, tracking effettivo e aggiornamento della versione consenso restano da approvare punto per punto. Nessun merge, pubblicazione o attivazione Brevo. Il Worker Cloudflare resta sospeso.
+
+## Riscontri del 14 dicembre 2026
+
+- Nell’editor Brevo, Welcome #1 usa il trigger «Modulo inviato» per la stessa Newsletter di TEST #2. Il ramo A supera due controlli su DOUBLE_OPT-IN, OPT_IN e iscrizione alle campagne prima delle tre scritture e del benvenuto. Entrambi i rami B terminano con Uscita. Filtro di prova e attesa di cinque minuti presenti solo in TEST #2. Il rientro è disabilitato in entrambe al momento dell’ispezione. Nessun test inviato da #1.
+- Le statistiche storiche di TEST #2 mostrano tre passaggi per ciascuna azione #18, #17 e #16. Il contatto autorizzato mostra data 01/12/2026, versione 2026-11-13 e fonte Newsletter. La data dinamica è del workflow. Il momento di conferma DOI resta negli eventi.
+- Modulo pubblico raggiunto dal collegamento su Contatti di staging. A larghezza 390 px, campo di consenso obbligatorio e deselezionato, link all’informativa visibile, nessuno scorrimento orizzontale. Il messaggio salvato invita a controllare la posta. La frase della bozza su cinque minuti, Spam e Promozioni è in attesa di pubblicazione.
+- Chromium mobile, prova integrata del modulo guida e del Worker con provider simulati: destinatario estraneo respinto, unico invio SMTP simulato senza operazioni Newsletter o Contatti, segreti lato Worker. Consegna reale in staging ancora da verificare.
+- La versione attualmente pubblicata dell’informativa è del 13 novembre 2026, coerente con il valore configurato in Brevo. Prima del rilascio, approvare per punto il testo aggiornato, verificare gli accordi applicabili, la conservazione del consenso e il tracciamento dei modelli, poi allineare la nuova versione salvata nel workflow.
+
+Nessuna automazione attivata, nessun invio, nessuna modifica al modulo pubblico e nessuna modifica legale pubblicata.

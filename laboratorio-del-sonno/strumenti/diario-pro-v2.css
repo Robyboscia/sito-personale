@@ -3,6 +3,7 @@
 .sleep-app .dp-main{padding:38px 0 72px}
 .sleep-app .dp-intro{display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between;margin-bottom:24px}
 .sleep-app .dp-intro p{max-width:690px;line-height:1.65;margin:0;color:#46616a}
+.sleep-app .dp-intro h2 em{color:#765326}
 .sleep-app .dp-tag{display:inline-flex;align-items:center;gap:7px;font:700 11px/1.35 Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;padding:9px 12px;border-radius:99px;background:#ead7af;color:#243f4b}
 .sleep-app .dp-shell{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
 .sleep-app .dp-panel{padding:clamp(18px,3.4vw,38px);background:#fcfbf5;border:1px solid #d7e0d9;border-radius:15px;box-shadow:0 10px 26px #1f45410c;min-width:0}
@@ -202,3 +203,5 @@
    color:#111!important;
  }
 }
+
+.sleep-app .dp-input-panel h2 em,.sleep-app .dp-card h2 em{color:#765326}

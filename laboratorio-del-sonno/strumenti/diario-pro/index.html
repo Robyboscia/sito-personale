@@ -1,7 +1,9 @@
 <!doctype html>
 <html lang="it">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; frame-src 'none'; object-src 'none'; base-uri 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Diario del Sonno PRO | Laboratorio del Sonno — Dott. Roberto Boscia</title>
 <meta name="description" content="Mappa dei ritmi, energia, abitudini, turni, diario continuativo e report descrittivo: scopri il Diario del Sonno PRO in prova.">
 <meta name="theme-color" content="#102d39">
@@ -15,9 +17,10 @@
 <script src="../diario-pro-education.js" defer></script>
 </head>
 <body class="home-v2 sleep-app" data-tool="diario-pro">
+<noscript><p role="status">Per usare questo strumento occorre JavaScript. I campi non vengono inviati al server: riattiva JavaScript prima di compilare.</p></noscript>
 <a class="home-skip" href="#contenuto">Vai al contenuto</a>
 <header class="home-header"><div class="home-header-inner">
-<a class="home-brand" href="../../../index.html" aria-label="Dott. Roberto Boscia — Homepage"><span class="home-brand-pre">Dott.</span> Roberto <em>Boscia</em><small>Farmacista · Divulgazione e benessere</small></a>
+<a class="home-brand" href="../../../index.html"><span class="home-brand-pre">Dott.</span> Roberto <em>Boscia</em><small>Farmacista · Divulgazione e benessere</small></a>
 <nav class="home-nav-desktop" aria-label="Aree del portale">
 <a href="../../../chi-sono/index.html">Chi sono</a><a href="../../../assetto-biologico/index.html">Il metodo</a><a href="../../../autovalutazione/index.html">Autovalutazione</a><a href="../../index.html" aria-current="page">Laboratorio</a><a href="../../../accademia/index.html">Accademia</a><a href="../../../libro/index.html">Il libro</a><a href="../../../mental-pro/index.html">Mental Pro</a><a href="../../../contatti/index.html">Contatti</a>
 </nav>
@@ -97,14 +100,14 @@
 <section id="dp-dashboard" class="dp-panel" aria-labelledby="dp-dashboard-title">
  <p class="dp-section-label">03 / LEGGI GLI ANDAMENTI</p><h2 id="dp-dashboard-title">La mappa dei tuoi ritmi.</h2>
  <p class="dp-muted">Gli indicatori descrivono i dati registrati. Se mancano i minuti dei risvegli, la durata e l'efficienza possono essere sovrastimate.</p>
- <div class="dp-tabs" aria-label="Periodo da visualizzare"><button type="button" data-period="14" aria-pressed="false">Ultime 14</button><button type="button" data-period="28" aria-pressed="true">Ultime 28</button><button type="button" data-period="90" aria-pressed="false">Tutto lo storico</button></div>
+ <div class="dp-tabs" role="group" aria-label="Periodo da visualizzare"><button type="button" data-period="14" aria-pressed="false">Ultime 14</button><button type="button" data-period="28" aria-pressed="true">Ultime 28</button><button type="button" data-period="90" aria-pressed="false">Tutto lo storico</button></div>
  <div class="dp-metrics" id="dp-metrics" aria-live="polite"></div>
  <h3>Quando vai a letto e quando ti alzi</h3>
  <p class="dp-muted">Fino alle 28 notti più recenti del periodo selezionato; l'asse va da mezzogiorno a mezzogiorno. Il colore ocra distingue i turni notturni dichiarati.</p>
  <div class="dp-rhythm"><div class="dp-axis"><span></span><small><span>12</span><span>18</span><span>00</span><span>06</span><span>12</span></small></div><div id="dp-rhythm-list"></div></div>
  <div class="dp-legend"><span><i></i>Altri giorni</span><span class="dp-night-legend"><i></i>Turno notturno</span></div>
  <h3 style="margin-top:25px">Quanto varia il sonno stimato</h3>
- <div id="dp-duration-chart" class="dp-bars" aria-label="Grafico delle durate orientative"></div>
+ <div id="dp-duration-chart" class="dp-bars" role="group" aria-label="Grafico delle durate orientative"></div>
  <h3 style="margin-top:28px">La tua energia, giorno per giorno</h3><p class="dp-muted">Ogni colonna contiene le tre valutazioni di mattina, pomeriggio e sera. Le caselle vuote indicano dati non inseriti; il colore rappresenta l’energia dichiarata, non un punteggio di salute.</p>
  <div class="dp-energy-grid" id="dp-energy-chart" role="group" aria-label="Diario dell’energia per data"></div><div class="dp-legend"><span>1 = energia molto bassa</span><span>5 = energia molto alta</span><span>— = non compilata</span></div>
  <div class="dp-insights" id="dp-observations" aria-live="polite"></div>

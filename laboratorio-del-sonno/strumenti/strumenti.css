@@ -805,3 +805,6 @@ body.sleep-app main section.shift-monitor-timeline{margin:24px 0;padding:clamp(1
 
 .sleep-app .shift-monitor-date{max-width:310px;margin-bottom:12px}
 .sleep-app .shift-monitor-date input{max-width:250px}
+
+/* Accenti su pannelli chiari; mantenere gli accenti chiari nelle sezioni scure. */
+.sleep-app .st-input-panel h2 em,.sleep-app aside h2 em,.sleep-app .pro-help-panel h2 em{color:#765326}.sleep-app .check-intro-art span:nth-child(2){background:#80602b}

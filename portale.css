@@ -682,3 +682,7 @@ body.home-v2 .home-hero-closing{color:#e7dfd2;margin-top:13px}
 body.home-v2 .home-hero-actions{margin:25px 0 0}
 @media(max-width:760px){body.home-v2 .home-hero h1{font-size:clamp(37px,9.25vw,49px);line-height:1.12}body.home-v2 .home-hero-detail{font-size:15px;line-height:1.62}body.home-v2 .home-hero-actions{margin:23px 0 0}}
 @media(max-width:390px){body.home-v2 .home-hero h1{font-size:37px}}
+
+/* Contrasto AA: testo secondario su superfici chiare. */
+.home-kicker-ink,.sd-more .home-kicker-ink{color:#715127}body.home-v2 .lab-prototypes .home-kicker{color:#375c50}body.home-v2 .lab-prototypes .lab-prototypes-grid a span{color:#745129}.download-diary-page strong{color:#1e2d42}.download-diary-page em,.download-diary-eyebrow{color:#765328}.download-diary-copy .download-diary-small{color:#4d555b}
+#cc-main .cm__btn,#cc-main .pm__btn{background:#173b45;color:#fff;border-color:#173b45}#cc-main .cm__btn:hover,#cc-main .pm__btn:hover{background:#0d2931;color:#fff}#cc-main .cm__btn span,#cc-main .pm__btn span{color:inherit}

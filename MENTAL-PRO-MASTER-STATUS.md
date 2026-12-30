@@ -16,11 +16,19 @@ Il CRM dispone di un modulo newsletter e di flussi Brevo già collaudati in prec
 | `dev/shop-checkout` | `9c1d7b2`, base di questo intervento | Checkout Stripe solo test, ordini SQLite locali e spedizione di test |
 | `codex/mental-pro-paypal-manual-20261230` | Branch del presente intervento, PR draft #32 | Adapter PayPal manuale isolato, test offline, registro master. Non unito |
 | `shop/cart-prototype` | `828cb37` | Prototipo carrello e fulfillment offline; non è il checkout più completo |
-| Brevo | Documenti `verbale-brevo-2026-12-01.md`, `collaudo-crm-brevo.md`, `piano-brevo-nativo.md` | Non accesso live verificato in questa sessione |
-| Zoho Mail | Riferimenti a messaggi/test precedenti nei verbali | Non accesso live verificato in questa sessione |
-| Cloudflare | Codice Worker e procedura staging presenti | Nessun Worker distribuito o segreto verificato |
+| Brevo | Account live consultato in questa sessione; mittente verificato, `drrobertoboscia.com` autenticato e branded, DMARC configurato | Nessun cambiamento ai dati o alle automazioni; flussi #1 e #2 inattivi |
+| Zoho Mail | Tentativo di accesso; la password salvata è stata rifiutata come obsoleta. OTP email richiesto | OTP non recuperabile dal Gmail collegato, che è un’altra casella. Accesso non completato |
+| Cloudflare | Dashboard login consultata; la pagina restituisce ripetutamente “There was a problem with verification” anche dopo un ricaricamento | Nessun accesso o deploy; errore di accesso segnalato, non aggirato |
 | `mentalpro.it`, `dormirefacile.com`, hub/Marketing Manager/Workspace–Social Bridge | Non presenti in modo verificabile nel checkout locale e nessun endpoint/account collegato rilevato | Stato live non determinato |
 | FRADEPO | Nessun preventivo, contratto, endpoint o credenziale trovato nel repository esaminato o nella ricerca Drive | Adattatore definitivo non realizzabile senza dati contrattuali/tecnici |
+
+## Verifiche Brevo live del 30 dicembre 2026
+
+- Mittente `Dr. Roberto Boscia <info@drrobertoboscia.com>`: stato `Verified`, IP condiviso. La pagina indicava che il dominio del mittente è conforme ai requisiti sender di Google, Yahoo e Microsoft e mostrava DMARC configurato.
+- Dominio `drrobertoboscia.com`: stato `Authenticated`, branding `Branded`, sottodominio di tracking branded `email`. Brevo riportava “All domains are authenticated.”
+- Automazione #1 `Welcome message`: `Inactive`, ultima modifica circa 29 giorni fa (1 dicembre). Trigger `Form submitted` per il modulo Newsletter – Dr. Roberto Boscia, nessun contact filter sul trigger. La canvas mostrava due split condizionali con `DOUBLE_OPT-IN` / `OPT_IN` e una sola azione visibile di aggiornamento `VERSIONE_INFORMATIVA_MARKETING` al valore `2026-11-13`. Non risultavano visibili le scritture `FONTE_CONSENSO_MARKETING` e `DATA_CONFERMA_MARKETING` né un’azione email. Differisce dai verbali che descrivevano tre scritture. Non attivare.
+- Automazione #2 `TEST – Newsletter`: `Inactive`, ultima modifica 1 dicembre. Il trigger è lo stesso modulo senza contact filters; include split di consenso, attesa di cinque minuti, invio di benvenuto e tre aggiornamenti attributo. Nel report con intervallo 30/11–30/12/2026 risultavano 4 avviati, 4 conclusi, 0 attivi, 0 rimossi, 3 consegnati, 0 aperture, 1 clic unico e 0 disiscrizioni. La vista canvas riportava invece per il nodo email 4 contatti, 1 apertura (25%) e 1 clic (25%). La discrepanza tra viste non è stata risolta. Non attivare.
+- Non è stata inviata alcuna email di test, campagna o modifica live. I verbali storici restano l’unica evidenza dei precedenti otto test.
 
 ## Lavoro effettuato in questa sessione
 
@@ -37,7 +45,7 @@ Il CRM dispone di un modulo newsletter e di flussi Brevo già collaudati in prec
 | Test | Risultato in questa sessione | Limiti |
 |---|---:|---|
 | `scripts/test-crm-service.mjs` e `scripts/test-crm-staging-form.mjs` | 12 PASS | Simulati/offline, nessuna email reale |
-| `scripts/test-shop-cart.mjs` | 5 PASS | Prezzi demo |
+| `scripts/test-shop-cart.mjs` | 6 PASS | Prezzi demo |
 | `scripts/test-shop-orders.mjs` | 4 PASS | Ordini di test |
 | `scripts/test-order-store.mjs` | 2 PASS | SQLite locale e dati fixture |
 | `scripts/test-shop-http.mjs` | 1 PASS | Server demo locale |
@@ -60,8 +68,8 @@ Il test browser `scripts/test-shop-browser.mjs` è stato tentato e non eseguito:
 2. **Spedizione** — mancano tariffa, zone, soglie, tempi e condizioni approvate.
 3. **Dati dell'ordine e adempimenti** — manca conferma del soggetto venditore, dati fiscali, condizioni di vendita, recesso, IVA, fatturazione e privacy effettiva.
 4. **PayPal** — per pagamento automatico e riconciliazione serve un account/configurazione abilitata alle API, webhook e credenziali non recuperabili dal repository. Il percorso manuale richiede accesso a PayPal e un endpoint admin protetto; non è stato pubblicato né attivato.
-5. **Brevo live** — per autenticazione mittenti/domini, liste, attributi, integrazione clienti e automazioni occorrono accesso live, verifica di domini e DPA/conservazione. I verbali chiedono inoltre controllo puntuale della parità #1/#2 e mantenimento delle esclusioni.
-6. **Siti e hosting** — manca accesso di deploy/hosting per mentalpro.it e dormirefacile.com, oltre a verifica del CMS/hosting effettivo e dei domini mittenti.
+5. **Brevo live** — mittente e dominio risultano autenticati. Restano da verificare DPA/conservazione, liste/attributi effettivi e integrazione ordini/clienti. Le automazioni #1 e #2 sono inattive; #1 diverge dai verbali e #2 mostra statistiche discrepanti tra viste. Non attivare finché non è chiarita la configurazione e verificata l’eleggibilità dei destinatari.
+6. **Zoho e Cloudflare** — Zoho richiede un OTP email non raggiungibile dal Gmail collegato; la password salvata è obsoleta. Cloudflare resta bloccato dall’errore di verifica mostrato alla login anche dopo un reload. Mancano ancora accesso di deploy/hosting per mentalpro.it e dormirefacile.com e verifica del CMS/hosting effettivo.
 7. **FRADEPO** — nessun preventivo/contratto, API/endpoint, schema ordine, autenticazione, tracking o processo resi reperito.
 8. **Qualità e rilascio** — test accessibilità citati nella PR richiedono ricollaudo, e PR #30 resta draft. Nessun deploy o merge è stato eseguito.
 
@@ -72,7 +80,9 @@ Le modifiche sono isolate nel branch `codex/mental-pro-paypal-manual-20261230` e
 ## Punto esatto per riprendere
 
 1. Rivedere il diff e i check della PR draft #32 e il workflow GitHub Actions.
-2. Unire in un branch d'integrazione le correzioni CRM/a11y della PR #30 con il checkout più recente di `dev/shop-checkout`, senza pubblicare.
-3. Quando disponibili account/accessi e decisioni commerciali, implementare persistenza ordini e percorso server-side PayPal manuale autenticato, poi collegare il provider al checkout.
-4. Integrare solo i siti e moduli autorizzati, con test e staging senza invii massivi.
-5. Completare Brevo, FRADEPO, automazioni e produzione solo dopo verifiche live e dipendenze disponibili.
+2. Dopo l’accesso agli account, verificare discrepanza e destinatari delle automazioni Brevo senza inviare a contatti reali; controllare liste/attributi e policy di revoca.
+3. Accedere a Zoho e Cloudflare, poi completare l’inventario e le attività dipendenti dagli account.
+4. Unire in un branch d’integrazione le correzioni CRM/a11y della PR #30 con il checkout più recente di `dev/shop-checkout`, senza pubblicare.
+5. Quando disponibili gli accessi e le decisioni commerciali, implementare persistenza ordini e percorso server-side PayPal manuale autenticato, poi collegare il provider al checkout.
+6. Integrare solo i siti e moduli autorizzati, con test e staging senza invii massivi.
+7. Completare FRADEPO, automazioni e produzione solo dopo verifiche live e dipendenze disponibili.

@@ -14,7 +14,7 @@ Il CRM dispone di un modulo newsletter e di flussi Brevo già collaudati in prec
 | PR #30 | `crm/brevo-newsletter` a `6647168`, aperta, in bozza, non unita | Revisione CRM/privacy e QA. Non equivale a rilascio |
 | `crm/brevo-newsletter` | Contiene modulo CRM, documentazione e QA; include verifiche accessibilità/privacy e riferimenti a Brevo | Branch più aggiornato per CRM e revisioni, ancora separato da `main` |
 | `dev/shop-checkout` | `9c1d7b2`, base di questo intervento | Checkout Stripe solo test, ordini SQLite locali e spedizione di test. Contiene già il worker email CRM e i test CRM, ma non tutte le successive modifiche legali/accessibilità della PR #30 |
-| `codex/mental-pro-paypal-manual-20261230` | Branch del presente intervento, PR draft #32 | Adapter PayPal manuale isolato, test offline, registro master. Non unito |
+| `codex/mental-pro-paypal-manual-20261230` | PR draft #32, head `051ba5e` (ultimo head verificato) | Include adapter PayPal manuale, mock FRADEPO, QA offline e 27 file CRM/privacy/accessibilità riconciliati con checkout in merge pulito. PR aperta, non unita |
 | `shop/cart-prototype` | `828cb37` | Prototipo carrello e fulfillment offline; non è il checkout più completo |
 | Brevo | Account live consultato in questa sessione; mittente verificato, `drrobertoboscia.com` autenticato e branded, DMARC configurato | Nessun cambiamento ai dati o alle automazioni; flussi #1 e #2 inattivi |
 | Zoho Mail | Tentativo di accesso; la password salvata è stata rifiutata come obsoleta. OTP email richiesto | OTP non recuperabile dal Gmail collegato, che è un’altra casella. Accesso non completato |
@@ -40,6 +40,7 @@ Il CRM dispone di un modulo newsletter e di flussi Brevo già collaudati in prec
 - Aggiornata la documentazione shop per registrare lo stato reale e i prerequisiti del flusso PayPal.
 - Nessuna modifica a copy commerciale, prezzi, dati CRM, account collegati o siti pubblici.
 - Recuperata la corrispondenza FRADEPO: costi indicativi, funzioni, chiarimenti sulla riga d’ordine, pratica SUAP non firmata e stato di stand-by. Aggiunto `integrations/shop/fradepo-adapter.mjs` solo come simulazione offline con test di validazione e tracking mock.
+- Confrontati `crm/brevo-newsletter` e `dev/shop-checkout`; merge-tree e merge effettivo in worktree isolato non hanno conflitti. I 27 file CRM/privacy/accessibilità distinti dal checkout sono stati riportati nella PR draft #32 senza toccare `main`, `dev/shop-checkout` o PR #30. Nel worktree combinato, i 38 test offline passano e `git diff --check` è pulito. Nessun deploy effettuato.
 
 ## Test ed evidenze
 
@@ -73,18 +74,18 @@ La GitHub Actions `Shop offline QA`, run #26 sul commit dell’adapter Fradepo, 
 5. **Brevo live** — mittente e dominio risultano autenticati. Restano da verificare DPA/conservazione, liste/attributi effettivi e integrazione ordini/clienti. Le automazioni #1 e #2 sono inattive; #1 diverge dai verbali e #2 mostra statistiche discrepanti tra viste. Non attivare finché non è chiarita la configurazione e verificata l’eleggibilità dei destinatari.
 6. **Zoho e Cloudflare** — Zoho richiede un OTP email non raggiungibile dal Gmail collegato; la password salvata è obsoleta. Cloudflare resta bloccato dall’errore di verifica mostrato alla login anche dopo un reload. Mancano ancora accesso di deploy/hosting per mentalpro.it e dormirefacile.com e verifica del CMS/hosting effettivo.
 7. **FRADEPO** — recuperata una quotazione indicativa via email (7–8 ottobre 2026), capacità e condizioni preliminari, più corrispondenza su requisiti sanitari. Il 14 ottobre è stata inviata una distinta SUAP non firmata che elenca una notifica sanitaria come allegato, non prova l’invio o l’accettazione definitiva. Il fornitore attendeva conferma per predisporre il contratto. Il 21 ottobre il progetto è stato messo in stand-by mentre si risolvevano questioni amministrative e tempi di produzione. Il 10 novembre è stato chiesto un aggiornamento. Mancano contratto firmato, ricevuta SUAP finale, tariffa packaging, procedura resi, canale ordine e specifiche/API. L’adapter è simulato e non trasmette ordini.
-8. **Qualità e rilascio** — test accessibilità citati nella PR richiedono ricollaudo, e PR #30 resta draft. Nessun deploy o merge è stato eseguito.
+8. **Qualità e rilascio** — PR #30 resta draft e PR #32 resta draft. Nessun merge sul branch base o deploy è stato eseguito. Dopo la riconciliazione, i workflow `QA portale legale` run #28 e `QA Diari privacy` run #48 risultano `queued`; attendere esiti effettivi. Le suite offline integrate passano 38/38.
 
 ## Ripristino
 
-Le modifiche sono isolate nel branch `codex/mental-pro-paypal-manual-20261230` e nella PR draft #32, lasciando intatti `main`, PR #30 e branch di partenza. Per rollback del solo adapter eliminare i nuovi file `integrations/shop/paypal-manual.mjs` e `scripts/test-paypal-manual.mjs`, rimuovere il test aggiunto da `.github/workflows/shop-qa.yml` e ripristinare la sezione PayPal in `integrations/shop/README.md`. Nessun segreto o dato cliente è stato aggiunto.
+Le modifiche restano nella PR draft #32, con PR #30 e branch di partenza intatti. `main` non è stato modificato. Per tornare allo stato di PR #32 prima della riconciliazione CRM, il commit head precedente era `8a69b18659098afe6269cd9d3f936af2abb16e9a`; il branch `crm/brevo-newsletter` conserva comunque tutte le versioni CRM originarie. Per rollback completo del lavoro PayPal/FRADEPO restano disponibili anche `dev/shop-checkout` e PR #30. Nessun segreto o dato cliente è stato aggiunto.
 
 ## Punto esatto per riprendere
 
 1. Rivedere il diff e i check della PR draft #32 e il workflow GitHub Actions. La workflow è stata estesa per eseguire anche i test dell’adapter Fradepo nel branch di lavoro.
 2. Dopo l’accesso agli account, verificare discrepanza e destinatari delle automazioni Brevo senza inviare a contatti reali; controllare liste/attributi e policy di revoca.
 3. Accedere a Zoho e Cloudflare, poi completare l’inventario e le attività dipendenti dagli account.
-4. Il confronto tra `crm/brevo-newsletter` e `dev/shop-checkout` conferma 15 commit unici CRM e 19 checkout oltre la base comune, con differenze su pagine, consenso cookie, vendor, documentazione e QA. Il checkout contiene già il worker CRM e i test. Il merge-tree locale è stato impedito da SSL verso il remote promisor Git, quindi nessuna integrazione dei due branch è stata applicata. Serve preparare/validare un merge in staging senza sovrascrivere i cambiamenti del negozio.
+4. Il merge pulito dei 27 file CRM/privacy/accessibilità è stato riportato nella PR draft #32. Verificare i workflow #28 e #48 e rivedere il diff completo prima di qualunque merge/deploy. I test CRM e checkout offline passano nel worktree integrato.
 5. Quando disponibili gli accessi e le decisioni commerciali, implementare persistenza ordini e percorso server-side PayPal manuale autenticato, poi collegare il provider al checkout.
 6. Integrare solo i siti e moduli autorizzati, con test e staging senza invii massivi.
 7. Per FRADEPO, riprendere la conferma commerciale e raccogliere contratto, prova di registrazione sanitaria, tariffe packaging/spedizione definitive, regole resi, schema di handoff/tracking e autenticazione. La richiesta non è stata inviata da questa sessione. Poi sostituire il mock solo con specifiche documentate e collaudare un ambiente autorizzato.

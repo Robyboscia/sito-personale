@@ -32,11 +32,11 @@ export function paypalManualProvider({recipient}) {
         instructions: 'Completa il pagamento con PayPal e conserva la ricevuta. L’ordine resterà in attesa finché il pagamento non sarà verificato manualmente.'
       });
     },
-    confirm(order, evidence) {
+    confirm(order, evidence, authContext) {
       if (!validOrderId(order?.id) || order?.status !== 'awaiting_manual_payment') {
         throw new Error('Order is not awaiting manual payment');
       }
-      if (evidence?.verifiedBy !== 'trusted_operator') {
+      if (authContext?.operatorAuthenticated !== true) {
         throw new Error('Payment requires trusted operator verification');
       }
       if (evidence?.provider !== 'paypal' || !validTransactionId(evidence?.transactionId)) {

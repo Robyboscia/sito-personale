@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {prepareFradepoHandoff, recordFradepoTracking} from '../integrations/shop/fradepo-adapter.mjs';
+const base = {id:'test_order_01',status:'test_paid',lines:[{sku:'MENTAL-PRO',quantity:2}],shippingAddress:{name:'Test Customer',address1:'Via Test 1',city:'Salerno',postalCode:'84100',country:'IT'}};
+test('prepares an offline handoff without sending it',()=>{const h=prepareFradepoHandoff(base);assert.equal(h.mode,'simulated_handoff');assert.equal(h.transmissionStatus,'not_sent');});
+test('preserves line quantity for a same-SKU order',()=>assert.equal(prepareFradepoHandoff(base).lines[0].quantity,2));
+test('rejects unpaid orders',()=>assert.throws(()=>prepareFradepoHandoff({...base,status:'awaiting_test_payment'}),/paid order/));
+test('requires a complete shipping address',()=>assert.throws(()=>prepareFradepoHandoff({...base,shippingAddress:{...base.shippingAddress,postalCode:''}}),/address/));
+test('rejects invalid fulfillment quantities',()=>assert.throws(()=>prepareFradepoHandoff({...base,lines:[{sku:'MENTAL-PRO',quantity:0}]}),/line/));
+test('records mock tracking on a simulated handoff',()=>{const h=recordFradepoTracking(prepareFradepoHandoff(base),{carrier:'Mock Carrier',trackingNumber:'MOCK-123',shippedAt:'2026-12-30'});assert.equal(h.fulfillmentStatus,'shipped');assert.equal(h.tracking.trackingNumber,'MOCK-123');});
+test('rejects invalid tracking dates',()=>assert.throws(()=>recordFradepoTracking(prepareFradepoHandoff(base),{carrier:'Mock Carrier',trackingNumber:'MOCK-123',shippedAt:'30-12-2026'}),/date/));
+test('rejects unrecognized handoff objects',()=>assert.throws(()=>recordFradepoTracking({}, {carrier:'Mock Carrier',trackingNumber:'MOCK-123',shippedAt:'2026-12-30'}),/handoff/));

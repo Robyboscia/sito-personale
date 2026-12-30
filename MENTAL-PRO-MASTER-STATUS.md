@@ -58,7 +58,7 @@ La GitHub Actions `Shop offline QA`, run #26 sul commit dell’adapter Fradepo, 
 
 ## Prezzi, copy e decisioni
 
-- Nessun prezzo commerciale approvato è stato trovato nei componenti checkout verificati. Il catalogo corrente (`47`, `117`, `222` euro) è esplicitamente etichettato illustrativo e non deve essere usato per ordini.
+- Nel checkout non è stato trovato un listino commerciale corrente approvato. È stata recuperata una mail cliente del 24/07/2024 con prezzo allora comunicato di €47 per flacone, €8 spedizione, 10% di sconto da 2 unità e 10% più spedizione gratuita da 3. È una comunicazione storica, non una conferma del listino attuale, quindi non viene applicata. Il catalogo corrente (`47`, `117`, `222` euro) è esplicitamente etichettato illustrativo e non deve essere usato per ordini.
 - Il costo di spedizione del test è una fixture esplicita. Le tariffe FRADEPO recuperate via email sono indicazioni IVA esclusa, non confermate contrattualmente e non sono usate nel checkout.
 - Copy approvati non modificati. Dove manca il copy operativo, non è stato inventato testo promozionale.
 - PayPal personale: si mantiene il percorso di verifica manuale. Un pagamento è registrato solo da una procedura server-side autorizzata dopo verifica nel conto. Non affidarsi al ritorno del cliente o ad autocertificazioni.
@@ -66,7 +66,7 @@ La GitHub Actions `Shop offline QA`, run #26 sul commit dell’adapter Fradepo, 
 
 ## Blocchi effettivi
 
-1. **Prezzi e offerta** — servono catalogo/prezzi commerciali approvati e regole per multipack, promozioni, bump, upsell e rimborsi. I prezzi demo non sono autorizzazione commerciale.
+1. **Prezzi e offerta** — recuperata una comunicazione al cliente del 24/07/2024 con €47/flacone, €8 spedizione, 10% da 2 unità e 10% più spedizione gratuita da 3. Non è confermata come offerta attuale. Servono listino corrente e regole approvate per multipack, promozioni, bump, upsell e rimborsi. I prezzi demo non sono autorizzazione commerciale.
 2. **Spedizione** — mancano tariffa, zone, soglie, tempi e condizioni approvate.
 3. **Dati dell'ordine e adempimenti** — manca conferma del soggetto venditore, dati fiscali, condizioni di vendita, recesso, IVA, fatturazione e privacy effettiva.
 4. **PayPal** — per pagamento automatico e riconciliazione serve un account/configurazione abilitata alle API, webhook e credenziali non recuperabili dal repository. Il percorso manuale richiede accesso a PayPal e un endpoint admin protetto; non è stato pubblicato né attivato.

@@ -1,5 +1,13 @@
 # Checkout dimostrativo
 
+## PayPal con verifica manuale
+
+`paypal-manual.mjs` definisce un adapter provider separato per l'eventuale conto personale. Il flusso prepara istruzioni d'attesa e non genera un ordine PayPal via API. Il ritorno del browser, una schermata del cliente o una sua dichiarazione non confermano il pagamento. L'ordine può essere marcato `paid_manual` solo dopo che un operatore fidato ha verificato nel conto PayPal la transazione, l'identificativo, l'importo esatto, la valuta e il riferimento all'ordine.
+
+Questo adapter è codice di dominio e test isolato, non è ancora collegato al server o al sito pubblico. Nessun endpoint amministrativo di conferma va esposto finché non è definita e collaudata un'autenticazione server-side. Il destinatario va configurato lato server, mai inserito in JavaScript pubblico. Il codice Stripe rimane nel repository per una migrazione futura e continua a rifiutare eventi live.
+
+Il catalogo attuale usa prezzi esplicitamente illustrativi e il test Stripe richiede un costo di spedizione dimostrativo. Perciò il checkout pubblico resta disabilitato. Prima di attivare ordini reali occorrono i prezzi approvati, una regola di spedizione effettiva, dati fiscali e commerciali approvati, disponibilità e tempi di consegna verificati, e un percorso protetto per la conferma manuale.
+
 Usare Node 24 e installare il pacchetto ufficiale `stripe@23.2.0` nell'ambiente locale di sviluppo. Avviare `node integrations/shop/test-server.mjs` dalla radice dopo avere configurato:
 
 - `STRIPE_TEST_KEY` con credenziali del sandbox, fuori da Git.

@@ -13,7 +13,7 @@ Il CRM dispone di un modulo newsletter e di flussi Brevo già collaudati in prec
 | `Robyboscia/sito-personale` | Repository pubblico, branch predefinito `main` a `f34c085` | Consultato; nessuna modifica a `main` |
 | PR #30 | `crm/brevo-newsletter` a `6647168`, aperta, in bozza, non unita | Revisione CRM/privacy e QA. Non equivale a rilascio |
 | `crm/brevo-newsletter` | Contiene modulo CRM, documentazione e QA; include verifiche accessibilità/privacy e riferimenti a Brevo | Branch più aggiornato per CRM e revisioni, ancora separato da `main` |
-| `dev/shop-checkout` | `9c1d7b2`, base di questo intervento | Checkout Stripe solo test, ordini SQLite locali e spedizione di test |
+| `dev/shop-checkout` | `9c1d7b2`, base di questo intervento | Checkout Stripe solo test, ordini SQLite locali e spedizione di test. Contiene già il worker email CRM e i test CRM, ma non tutte le successive modifiche legali/accessibilità della PR #30 |
 | `codex/mental-pro-paypal-manual-20261230` | Branch del presente intervento, PR draft #32 | Adapter PayPal manuale isolato, test offline, registro master. Non unito |
 | `shop/cart-prototype` | `828cb37` | Prototipo carrello e fulfillment offline; non è il checkout più completo |
 | Brevo | Account live consultato in questa sessione; mittente verificato, `drrobertoboscia.com` autenticato e branded, DMARC configurato | Nessun cambiamento ai dati o alle automazioni; flussi #1 e #2 inattivi |
@@ -32,7 +32,7 @@ Il CRM dispone di un modulo newsletter e di flussi Brevo già collaudati in prec
 
 ## Lavoro effettuato in questa sessione
 
-- Recuperati metadata del repository, branch indicati e PR #30. La PR è aperta e draft. Il suo testo dichiara che checkout, pixel, pubblicazione e invii marketing non erano attivati.
+- Recuperati metadata del repository, branch indicati e PR #30. La PR è aperta e draft. Il suo testo dichiara che checkout, pixel, pubblicazione e invii marketing non erano attivati. Gli Actions associati al head della PR #30 sono stati verificati via API: QA CRM service, autovalutazione, portale legale e diari privacy hanno conclusione `success` (run 55, 85, 26 e 47). Sono CI del branch CRM, non prove di produzione né del checkout integrato.
 - Recuperato e verificato il branch `dev/shop-checkout`. Il server è loopback-only, richiede segreti Stripe di test, database locale e spedizione esplicita di prova. Il ritorno dal checkout non conferma pagamento.
 - Verificati i prezzi del catalogo corrente. Sono marcati nel codice come illustrativi, perciò non sono stati promossi a prezzi commerciali.
 - Aggiunto `integrations/shop/paypal-manual.mjs`. Espone istruzioni d'attesa e una regola pura di conferma che richiede operatore fidato, ID transazione, corrispondenza ordine/importo/valuta e stato iniziale in attesa. Non esegue chiamate PayPal e non viene ancora collegato all'HTTP pubblico.
@@ -84,7 +84,7 @@ Le modifiche sono isolate nel branch `codex/mental-pro-paypal-manual-20261230` e
 1. Rivedere il diff e i check della PR draft #32 e il workflow GitHub Actions. La workflow è stata estesa per eseguire anche i test dell’adapter Fradepo nel branch di lavoro.
 2. Dopo l’accesso agli account, verificare discrepanza e destinatari delle automazioni Brevo senza inviare a contatti reali; controllare liste/attributi e policy di revoca.
 3. Accedere a Zoho e Cloudflare, poi completare l’inventario e le attività dipendenti dagli account.
-4. Unire in un branch d’integrazione le correzioni CRM/a11y della PR #30 con il checkout più recente di `dev/shop-checkout`, senza pubblicare.
+4. Il confronto tra `crm/brevo-newsletter` e `dev/shop-checkout` conferma 15 commit unici CRM e 19 checkout oltre la base comune, con differenze su pagine, consenso cookie, vendor, documentazione e QA. Il checkout contiene già il worker CRM e i test. Il merge-tree locale è stato impedito da SSL verso il remote promisor Git, quindi nessuna integrazione dei due branch è stata applicata. Serve preparare/validare un merge in staging senza sovrascrivere i cambiamenti del negozio.
 5. Quando disponibili gli accessi e le decisioni commerciali, implementare persistenza ordini e percorso server-side PayPal manuale autenticato, poi collegare il provider al checkout.
 6. Integrare solo i siti e moduli autorizzati, con test e staging senza invii massivi.
 7. Per FRADEPO, riprendere la conferma commerciale e raccogliere contratto, prova di registrazione sanitaria, tariffe packaging/spedizione definitive, regole resi, schema di handoff/tracking e autenticazione. La richiesta non è stata inviata da questa sessione. Poi sostituire il mock solo con specifiche documentate e collaudare un ambiente autorizzato.

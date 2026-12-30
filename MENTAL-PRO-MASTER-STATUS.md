@@ -20,7 +20,7 @@ Il CRM dispone di un modulo newsletter e di flussi Brevo già collaudati in prec
 | Zoho Mail | Tentativo di accesso; la password salvata è stata rifiutata come obsoleta. OTP email richiesto | OTP non recuperabile dal Gmail collegato, che è un’altra casella. Accesso non completato |
 | Cloudflare | Dashboard login consultata; la pagina restituisce ripetutamente “There was a problem with verification” anche dopo un ricaricamento | Nessun accesso o deploy; errore di accesso segnalato, non aggirato |
 | `mentalpro.it`, `dormirefacile.com`, hub/Marketing Manager/Workspace–Social Bridge | Non presenti in modo verificabile nel checkout locale e nessun endpoint/account collegato rilevato | Stato live non determinato |
-| FRADEPO | Nessun preventivo, contratto, endpoint o credenziale trovato nel repository esaminato o nella ricerca Drive | Adattatore definitivo non realizzabile senza dati contrattuali/tecnici |
+| FRADEPO | Email del 7–8 ottobre con quotazione indicativa; email/pratica SUAP del 14 ottobre; stand-by confermato il 21 ottobre e sollecito del 10 novembre. Allegato SUAP è una distinta non firmata, non prova una registrazione completata | Adattatore offline simulato aggiunto; nessun contratto firmato, ricevuta finale, API, credenziali o procedura operativa confermata |
 
 ## Verifiche Brevo live del 30 dicembre 2026
 
@@ -39,6 +39,7 @@ Il CRM dispone di un modulo newsletter e di flussi Brevo già collaudati in prec
 - Aggiunto `scripts/test-paypal-manual.mjs` con 4 test offline. Collegato il test al workflow shop QA. Aperta la PR draft #32 contro `dev/shop-checkout`, senza merge.
 - Aggiornata la documentazione shop per registrare lo stato reale e i prerequisiti del flusso PayPal.
 - Nessuna modifica a copy commerciale, prezzi, dati CRM, account collegati o siti pubblici.
+- Recuperata la corrispondenza FRADEPO: costi indicativi, funzioni, chiarimenti sulla riga d’ordine, pratica SUAP non firmata e stato di stand-by. Aggiunto `integrations/shop/fradepo-adapter.mjs` solo come simulazione offline con test di validazione e tracking mock.
 
 ## Test ed evidenze
 
@@ -50,14 +51,15 @@ Il CRM dispone di un modulo newsletter e di flussi Brevo già collaudati in prec
 | `scripts/test-order-store.mjs` | 2 PASS | SQLite locale e dati fixture |
 | `scripts/test-shop-http.mjs` | 1 PASS | Server demo locale |
 | `scripts/test-paypal-manual.mjs` | 4 PASS | Regole pure, nessuna transazione PayPal |
-| **Totale ripetuto** | **30 PASS** | Test browser separato bloccato dal Chromium mancante; nessun test live |
+| `scripts/test-fradepo-adapter.mjs` | 8 PASS | Solo handoff e tracking simulati, nessun invio al fornitore |
+| **Totale ripetuto** | **38 PASS** | Test browser separato bloccato dal Chromium mancante; nessun test live |
 
 Il test browser `scripts/test-shop-browser.mjs` è stato tentato e non eseguito: Playwright segnala che manca il binario Chromium. Il workflow GitHub Actions installa Chromium prima del test. Il verbale `docs/verbale-brevo-2026-12-01.md` documenta otto prove su Brevo TEST #2 superate in precedenza e specifica che #1/#2 erano inattive al successivo controllo. Sono prove storiche riferite dal documento, non ripetute o verificate live oggi. Le automazioni di produzione restano non attivate.
 
 ## Prezzi, copy e decisioni
 
 - Nessun prezzo commerciale approvato è stato trovato nei componenti checkout verificati. Il catalogo corrente (`47`, `117`, `222` euro) è esplicitamente etichettato illustrativo e non deve essere usato per ordini.
-- Il costo di spedizione del test è una fixture esplicita e non un listino FRADEPO.
+- Il costo di spedizione del test è una fixture esplicita. Le tariffe FRADEPO recuperate via email sono indicazioni IVA esclusa, non confermate contrattualmente e non sono usate nel checkout.
 - Copy approvati non modificati. Dove manca il copy operativo, non è stato inventato testo promozionale.
 - PayPal personale: si mantiene il percorso di verifica manuale. Un pagamento è registrato solo da una procedura server-side autorizzata dopo verifica nel conto. Non affidarsi al ritorno del cliente o ad autocertificazioni.
 - Stripe resta presente solo per QA test. Per eventuale attivazione va mantenuto dietro un provider adapter e con segreti server-side.
@@ -70,7 +72,7 @@ Il test browser `scripts/test-shop-browser.mjs` è stato tentato e non eseguito:
 4. **PayPal** — per pagamento automatico e riconciliazione serve un account/configurazione abilitata alle API, webhook e credenziali non recuperabili dal repository. Il percorso manuale richiede accesso a PayPal e un endpoint admin protetto; non è stato pubblicato né attivato.
 5. **Brevo live** — mittente e dominio risultano autenticati. Restano da verificare DPA/conservazione, liste/attributi effettivi e integrazione ordini/clienti. Le automazioni #1 e #2 sono inattive; #1 diverge dai verbali e #2 mostra statistiche discrepanti tra viste. Non attivare finché non è chiarita la configurazione e verificata l’eleggibilità dei destinatari.
 6. **Zoho e Cloudflare** — Zoho richiede un OTP email non raggiungibile dal Gmail collegato; la password salvata è obsoleta. Cloudflare resta bloccato dall’errore di verifica mostrato alla login anche dopo un reload. Mancano ancora accesso di deploy/hosting per mentalpro.it e dormirefacile.com e verifica del CMS/hosting effettivo.
-7. **FRADEPO** — nessun preventivo/contratto, API/endpoint, schema ordine, autenticazione, tracking o processo resi reperito.
+7. **FRADEPO** — recuperata una quotazione indicativa via email (7–8 ottobre 2026), capacità e condizioni preliminari, più corrispondenza su requisiti sanitari. Il 14 ottobre è stata inviata una distinta SUAP non firmata che elenca una notifica sanitaria come allegato, non prova l’invio o l’accettazione definitiva. Il fornitore attendeva conferma per predisporre il contratto. Il 21 ottobre il progetto è stato messo in stand-by mentre si risolvevano questioni amministrative e tempi di produzione. Il 10 novembre è stato chiesto un aggiornamento. Mancano contratto firmato, ricevuta SUAP finale, tariffa packaging, procedura resi, canale ordine e specifiche/API. L’adapter è simulato e non trasmette ordini.
 8. **Qualità e rilascio** — test accessibilità citati nella PR richiedono ricollaudo, e PR #30 resta draft. Nessun deploy o merge è stato eseguito.
 
 ## Ripristino
@@ -79,10 +81,10 @@ Le modifiche sono isolate nel branch `codex/mental-pro-paypal-manual-20261230` e
 
 ## Punto esatto per riprendere
 
-1. Rivedere il diff e i check della PR draft #32 e il workflow GitHub Actions.
+1. Rivedere il diff e i check della PR draft #32 e il workflow GitHub Actions. La workflow è stata estesa per eseguire anche i test dell’adapter Fradepo nel branch di lavoro.
 2. Dopo l’accesso agli account, verificare discrepanza e destinatari delle automazioni Brevo senza inviare a contatti reali; controllare liste/attributi e policy di revoca.
 3. Accedere a Zoho e Cloudflare, poi completare l’inventario e le attività dipendenti dagli account.
 4. Unire in un branch d’integrazione le correzioni CRM/a11y della PR #30 con il checkout più recente di `dev/shop-checkout`, senza pubblicare.
 5. Quando disponibili gli accessi e le decisioni commerciali, implementare persistenza ordini e percorso server-side PayPal manuale autenticato, poi collegare il provider al checkout.
 6. Integrare solo i siti e moduli autorizzati, con test e staging senza invii massivi.
-7. Completare FRADEPO, automazioni e produzione solo dopo verifiche live e dipendenze disponibili.
+7. Per FRADEPO, riprendere la conferma commerciale e raccogliere contratto, prova di registrazione sanitaria, tariffe packaging/spedizione definitive, regole resi, schema di handoff/tracking e autenticazione. La richiesta non è stata inviata da questa sessione. Poi sostituire il mock solo con specifiche documentate e collaudare un ambiente autorizzato.

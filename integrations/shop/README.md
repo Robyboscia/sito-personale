@@ -33,3 +33,11 @@ eseguire `node integrations/shop/mark-test-shipped.mjs UUID_ORDINE`.
 Il comando accetta solo un ordine di test pagato. Una seconda esecuzione per lo
 stesso ordine non crea un altro evento. Lo stato di pagamento rimane distinto
 dallo stato della spedizione.
+
+## Fradepo fulfillment (simulazione offline)
+
+`fradepo-adapter.mjs` prepara un handoff simulato per ordini già pagati, controlla righe/quantità e indirizzo, e può registrare un tracking simulato. Non effettua chiamate di rete, non salva dati e non invia ordini a Fradepo. Non esiste un endpoint o un’autenticazione documentata.
+
+La corrispondenza del 7–8 ottobre 2026 contiene un’indicazione economica non contrattuale: setup senza costo; deposito €10/mese fino a 4 cartoni, €15 da 5 a 7, €20 da 8 in su; ricevimento €2/cartone; preparazione €0,80 per riga; packaging a consuntivo; spedizione indicativa circa €4,85 per pacco fino a 3 kg in Italia con ricarico; nessun minimo nei primi tre mesi, poi minimo €50/mese. Il fornitore ha confermato che più unità dello stesso SKU costituiscono una sola riga. Sono importi IVA esclusa e non sono usati come tariffe di vendita o checkout.
+
+Il fornitore dichiarava gestione FEFO, registrazione lotto/scadenza, registro condiviso, DDT e tracking. Il 14 ottobre ha inviato una distinta SUAP non firmata relativa alla notifica sanitaria e ha chiesto conferma per predisporre il contratto. Il 21 ottobre il progetto è stato messo in stand-by in attesa di questioni amministrative e tempi di produzione. Non risultano contratto firmato, ricevuta SUAP definitiva, tariffa d’imballaggio confermata o canale tecnico.

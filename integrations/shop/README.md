@@ -2,7 +2,7 @@
 
 ## PayPal con verifica manuale
 
-`paypal-manual.mjs` definisce un adapter provider separato per l'eventuale conto personale. Il flusso prepara istruzioni d'attesa e non genera un ordine PayPal via API. Il ritorno del browser, una schermata del cliente o una sua dichiarazione non confermano il pagamento. L'ordine può essere marcato `paid_manual` solo dopo che un operatore fidato ha verificato nel conto PayPal la transazione, l'identificativo, l'importo esatto, la valuta e il riferimento all'ordine.
+`paypal-manual.mjs` definisce un adapter provider separato per l'eventuale conto personale. Il flusso prepara istruzioni d'attesa e non genera un ordine PayPal via API. Il ritorno del browser, una schermata del cliente o una sua dichiarazione non confermano il pagamento. L'ordine può essere marcato `paid_manual` solo dopo che un operatore fidato ha verificato nel conto PayPal la transazione, l'identificativo, l'importo esatto, la valuta e il riferimento all'ordine. La funzione di conferma richiede un contesto di autenticazione server-side separato dai dati inviati dall'acquirente.
 
 Questo adapter è codice di dominio e test isolato, non è ancora collegato al server o al sito pubblico. Nessun endpoint amministrativo di conferma va esposto finché non è definita e collaudata un'autenticazione server-side. Il destinatario va configurato lato server, mai inserito in JavaScript pubblico. Il codice Stripe rimane nel repository per una migrazione futura e continua a rifiutare eventi live.
 

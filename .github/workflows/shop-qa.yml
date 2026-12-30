@@ -14,7 +14,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node --test scripts/test-shop-cart.mjs scripts/test-shop-orders.mjs scripts/test-order-store.mjs scripts/test-stripe-checkout.mjs scripts/test-shop-http.mjs
+      - run: node --test scripts/test-shop-cart.mjs scripts/test-shop-orders.mjs scripts/test-order-store.mjs scripts/test-stripe-checkout.mjs scripts/test-shop-http.mjs scripts/test-paypal-manual.mjs
       - run: node --check integrations/shop/preview.mjs
       - run: node --check integrations/shop/checkout-ui.mjs
       - run: npm install --no-save --no-package-lock playwright@1.65.2 stripe@23.2.0

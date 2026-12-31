@@ -94,3 +94,15 @@ Le modifiche restano nella PR draft #32, con PR #30 e branch di partenza intatti
 7. Quando disponibili gli accessi e le decisioni commerciali, implementare persistenza ordini e percorso server-side PayPal manuale autenticato, poi collegare il provider al checkout.
 8. Integrare solo i siti e moduli autorizzati, con test e staging senza invii massivi.
 9. Per FRADEPO, riprendere la conferma commerciale e raccogliere contratto, prova di registrazione sanitaria, tariffe packaging/spedizione definitive, regole resi, schema di handoff/tracking e autenticazione. La richiesta non è stata inviata da questa sessione. Poi sostituire il mock solo con specifiche documentate e collaudare un ambiente autorizzato.
+
+## Checkpoint 31 dicembre 2026 — ripresa operativa
+
+Ripreso il lavoro sulla PR draft #32, senza riscrivere gli adapter esistenti o toccare main.
+
+- `integrations/shop/manual-payment-store.mjs`: persistenza SQLite per ordini PayPal di test, importo derivato dal catalogo, riserva idempotente, conferma riservata al contesto operatore, riferimento transazione univoco a livello DB, evento payment.paid atomico e deduplicato. Non è un endpoint pubblico né una verifica automatica su PayPal. Nessun dato cliente salvato. Recipient in configurazione, non nel repository.
+- `scripts/test-manual-payment-store.mjs`: tre test su persistenza, importi, conferma e riuso della transazione. Commit workflow 287739b: GitHub Actions Shop offline QA completato con success, run 53021388863 (https://github.com/Robyboscia/sito-personale/actions/runs/53021388863). Ciò riguarda la suite di sviluppo, non la produzione.
+- `integrations/crm/commerce-eligibility.mjs`: gate puro per consensi, revoca, destinatario, scadenze, acquisto successivo, carrello già convertito, pagamento in attesa, riordino, riattivazione, feedback, cross-selling e messaggi transazionali. Non invia email e non contiene intervalli o testi commerciali inventati. Non è collegato a Brevo; necessita di dati autorevoli aggiornati al momento dell'invio, coda persistente e deduplicazione effettiva.
+- `scripts/test-commerce-eligibility.mjs`: quattro test offline aggiunti alla QA. Commit 7c29874; run 53021511759 in coda alla prima verifica. Esito da ricontrollare.
+- La PR #32 era ancora draft aperta, non unita. Nessun rilascio, pagamento, modifica dei consensi o invio reale. Il catalogo resta disabilitato. I precedenti blocchi di accesso/condizioni commerciali restano da risolvere; ricerca plugin Brevo/Cloudflare non ha restituito connettori specifici disponibili.
+
+Prossimo punto tecnico: collegamento del registro al checkout di staging con autentica conferma operatore, flusso eventi verso una coda CRM persistente, verifiche end-to-end con dati sintetici. Nessuna attivazione live fino al collaudo e alle dipendenze documentate.

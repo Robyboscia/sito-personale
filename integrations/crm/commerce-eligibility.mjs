@@ -2,7 +2,7 @@
 // Supply current authoritative order/consent state at dispatch time, not cached entry state.
 const marketingKinds = new Set(['cart.abandoned','customer.reorder','customer.reactivate','customer.feedback','customer.cross_sell']);
 const serviceKinds = new Set(['order.received','payment.paid','order.shipped','digital.delivery']);
-const paid = order => ['paid_manual','test_paid','paid'].includes(order?.status);
+const paid = order => order?.mode !== 'test' && ['paid_manual','paid'].includes(order?.status);
 export function commerceEligibility({kind,contact,order,cart,now,dueAt,alreadySent=false}) {
   const deny = reason => ({eligible:false,reason});
   if (!Number.isSafeInteger(now) || !Number.isSafeInteger(dueAt) || now < dueAt) return deny('not_due');
@@ -23,7 +23,7 @@ export function commerceEligibility({kind,contact,order,cart,now,dueAt,alreadySe
     return {eligible:true,channel:'marketing'};
   }
   if (serviceKinds.has(kind)) {
-    if (!order?.id || order.contactId !== contact.id || order.cancelled !== false) return deny('order_not_eligible');
+    if (!order?.id || order.mode === 'test' || order.contactId !== contact.id || order.cancelled !== false) return deny('order_not_eligible');
     if (kind !== 'order.received' && (!paid(order) || order.refunded !== false)) return deny('payment_not_confirmed');
     if (kind === 'order.shipped' && order.fulfillment !== 'shipped') return deny('not_shipped');
     if (kind === 'digital.delivery' && order.hasDigital !== true) return deny('no_digital_product');

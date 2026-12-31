@@ -106,3 +106,11 @@ Ripreso il lavoro sulla PR draft #32, senza riscrivere gli adapter esistenti o t
 - La PR #32 era ancora draft aperta, non unita. Nessun rilascio, pagamento, modifica dei consensi o invio reale. Il catalogo resta disabilitato. I precedenti blocchi di accesso/condizioni commerciali restano da risolvere; ricerca plugin Brevo/Cloudflare non ha restituito connettori specifici disponibili.
 
 Prossimo punto tecnico: collegamento del registro al checkout di staging con autentica conferma operatore, flusso eventi verso una coda CRM persistente, verifiche end-to-end con dati sintetici. Nessuna attivazione live fino al collaudo e alle dipendenze documentate.
+
+## Checkpoint successivo — integrazione staging e coda
+
+- Verificato esito positivo GitHub Actions 53021511759 per regole di eleggibilità commerciale e registro PayPal.
+- Creati server e UI PayPal locale `manual-staging-server.mjs`, `manual-staging-ui.mjs`: carrello collegato al registro persistente, importo determinato dal server, stato pagamento in attesa, conferma simulata protetta da token operatore e origine/loopback. Nessun pagamento reale o destinatario PayPal esposto. Non è un server di produzione.
+- Creata `integrations/crm/commerce-queue.mjs`: job persistenti deduplicati, scadenze esplicite, rivalutazione consenso/stato ordine al momento della simulazione e rollback su errore. Non invia email. Aggiunto test di replay eventi dal registro alla coda, che esclude pagamenti di prova. Il collegamento automatico e l'invio Brevo live non sono implementati.
+- Aggiunti test HTTP staging e test coda (4 nuovi casi), inclusi nel workflow shop QA al commit becddc42. Run 53022587624 in corso all'ultima verifica: https://github.com/Robyboscia/sito-personale/actions/runs/53022587624. Documentazione di avvio in integrations/shop/README.md.
+- Nessun deploy o modifica account. Restano necessari accessi Brevo/Cloudflare/Zoho, individuazione ambiente di hosting Mental Pro, conferma dei dati commerciali e logistici mancanti, configurazione dei template approvati e prova live. Non sono state sostenute spese per accessi alternativi.

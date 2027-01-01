@@ -56,3 +56,28 @@ test('transaction cannot pay two orders and failed confirmation rolls back', asy
     assert.equal(store.eventsAfter().length,2);
   } finally {store.close();}
 });
+
+test('manual dispatch requires verified payment and matching carrier evidence',async()=>{
+  const store=openManualPaymentStore(':memory:',config);
+  const parcel={carrier:'Test',tracking:'TRACK_123'};
+  try {
+    await store.reserve(request('a'));
+    assert.throws(()=>store.ship('a',parcel,operator),/payment/);
+    store.confirm('a',proof('a'),operator);
+    assert.throws(()=>store.ship('a',parcel,{}),/operator/);
+    assert.throws(()=>store.confirmDelivery('a',parcel.tracking,operator),/mismatch/);
+    const first=store.ship('a',parcel,operator);
+    assert.deepEqual(store.ship('a',parcel,operator),first);
+    assert.throws(()=>store.ship('a',{...parcel,tracking:'OTHER'},operator),/Conflicting/);
+    await store.reserve(request('b'));
+    store.confirm('b',proof('b','PAYPAL_TX_456'),operator);
+    assert.throws(()=>store.ship('b',parcel,operator),/UNIQUE/);
+    assert.throws(()=>store.confirmDelivery('a','OTHER',operator),/mismatch/);
+    assert.throws(()=>store.confirmDelivery('a',parcel.tracking,{}),/operator/);
+    const delivered=store.confirmDelivery('a',parcel.tracking,operator);
+    assert.ok(delivered.delivered_at>=first.shipped_at);
+    assert.deepEqual(store.confirmDelivery('a',parcel.tracking,operator),delivered);
+    assert.equal(store.eventsAfter().length,2);
+    assert.equal(JSON.stringify(store.status('a')).includes(parcel.tracking),false);
+  } finally {store.close()}
+});

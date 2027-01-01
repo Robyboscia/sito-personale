@@ -15,3 +15,8 @@
 .freebie-cta [hidden]{display:none!important}
 .freebie-cta .freebie-secondary{display:inline-block;border:1px solid #f8b077;color:#ffd1aa;text-decoration:none;font:800 14px/1.4 Arial,Helvetica,sans-serif;padding:14px 22px;border-radius:9px;margin:8px auto 18px}
 .freebie-cta .freebie-secondary:focus-visible{outline:3px solid white;outline-offset:3px}
+
+/* Newsletter panels remain hidden unless the shared link is configured. */
+[data-brevo-newsletter-panel][hidden]{display:none!important}
+.freebie-cta .freebie-secondary{box-sizing:border-box;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+@media print{[data-brevo-newsletter-panel]{display:none!important}}

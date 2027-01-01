@@ -95,17 +95,17 @@ body.academy-page{background:#211d18;color:#f6f0e6}
 /* DUE LIVELLI — paper editorial columns, no repeated dark cards */
 .academy-page .am-reading-levels{background:#f0ebe3;color:#202d3a}
 .academy-page .am-reading-layout{padding-block:113px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);gap:clamp(65px,8vw,135px);align-items:start}
-.academy-page .am-dark-kicker{color:#92714c}
+.academy-page .am-dark-kicker{color:#6e4e29}
 .academy-page .am-reading-intro h2{font-size:clamp(42px,5vw,64px);margin:0 0 29px}
 .academy-page .am-reading-intro h2 em{color:#a48050}
 .academy-page .am-reading-intro>p:last-child{font-size:17px;line-height:1.83;color:#52616a;max-width:550px}
 .academy-page .am-reading-options{border-top:1px solid #bfb6aa}
 .academy-page .am-reading-entry{display:grid;grid-template-columns:76px 1fr;gap:20px;padding:28px 0;border-bottom:1px solid #c5bcb1}
-.academy-page .am-reading-num{font:italic 52px Georgia,serif;color:#ae966c;line-height:1}
-.academy-page .am-reading-label{font-size:10px;font-weight:700;letter-spacing:.19em;color:#937044}
+.academy-page .am-reading-num{font:italic 52px Georgia,serif;color:#79592e;line-height:1}
+.academy-page .am-reading-label{font-size:10px;font-weight:700;letter-spacing:.19em;color:#704e28}
 .academy-page .am-reading-entry h3{margin:13px 0 12px;font-size:31px;color:#24323e}
 .academy-page .am-reading-entry p{margin:0;color:#58636c;line-height:1.75;font-size:15px}
-.academy-page .am-reading-disclaimer{margin:25px 0 0;font-size:12px;line-height:1.75;color:#6c7479}
+.academy-page .am-reading-disclaimer{margin:25px 0 0;font-size:12px;line-height:1.75;color:#4c5a61}
 /* LAB LINK */
 .academy-page .am-tool-strip{background:radial-gradient(circle at 85% 50%,#204451,#0c2c35 62%,#09232d);color:#e6f2ed}
 .academy-page .am-tool-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(240px,.57fr);gap:clamp(35px,8vw,100px);align-items:center;padding-block:98px}

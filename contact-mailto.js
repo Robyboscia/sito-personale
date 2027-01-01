@@ -1,5 +1,5 @@
-/* Modulo Assetto Biologico™ — fase di attesa della casella professionale.
- * Non compilare/inviare: nessuna destinazione email è stata verificata.
+/* Modulo Assetto Biologico™ — prenotazioni sospese.
+ * Non compilare/inviare: il modulo non è un canale di prenotazione attivo.
  * Alla futura attivazione, testare effettiva consegna PRIMA di riabilitare.
  */
 (() => {
@@ -8,9 +8,9 @@
   if (!form) return;
   for (const el of form.querySelectorAll("input, textarea, button[type='submit']")) el.disabled = true;
   const status = document.getElementById("contact-form-status");
-  if (status) status.textContent = "Modulo temporaneamente disabilitato: indirizzo email professionale ancora da attivare e verificare.";
+  if (status) status.textContent = "Modulo di prenotazione disabilitato. Per informazioni generali usa la pagina Contatti.";
   form.addEventListener("submit", event => {
     event.preventDefault();
-    if (status) status.textContent = "Nessuna richiesta inviata: il contatto email non è ancora disponibile.";
+    if (status) status.textContent = "Nessuna richiesta inviata: questo modulo è disabilitato.";
   });
 })();

@@ -1,7 +1,9 @@
 <!doctype html>
 <html lang="it">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; frame-src 'none'; object-src 'none'; base-uri 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Turni &amp; Sonno | Laboratorio del Sonno — Dott. Roberto Boscia</title>
 <meta name="description" content="Pianificatore educativo per lavoratori su turni con calendario, intervalli fra turni ed esportazione.">
 <meta name="theme-color" content="#102d39">
@@ -12,9 +14,10 @@
 <script src="../turnisti-monitor.js" defer></script>
 </head>
 <body class="home-v2 sleep-app" data-tool="turnisti">
+<noscript><p role="status">Per usare questo strumento occorre JavaScript. I campi non vengono inviati al server: riattiva JavaScript prima di compilare.</p></noscript>
 <a class="home-skip" href="#contenuto">Vai al contenuto</a>
 <header class="home-header"><div class="home-header-inner">
-<a class="home-brand" href="../../../index.html" aria-label="Dott. Roberto Boscia — Homepage"><span class="home-brand-pre">Dott.</span> Roberto <em>Boscia</em><small>Farmacista · Divulgazione e benessere</small></a>
+<a class="home-brand" href="../../../index.html"><span class="home-brand-pre">Dott.</span> Roberto <em>Boscia</em><small>Farmacista · Divulgazione e benessere</small></a>
 <nav class="home-nav-desktop" aria-label="Aree del portale">
 <a href="../../../chi-sono/index.html">Chi sono</a><a href="../../../assetto-biologico/index.html">Il metodo</a><a href="../../../autovalutazione/index.html">Autovalutazione</a><a href="../../index.html" aria-current="page">Laboratorio</a><a href="../../../accademia/index.html">Accademia</a><a href="../../../libro/index.html">Il libro</a><a href="../../../mental-pro/index.html">Mental Pro</a><a href="../../../contatti/index.html">Contatti</a>
 </nav>

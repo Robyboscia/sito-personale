@@ -2,7 +2,7 @@ name: Mental Pro carrello pubblico
 on:
   push:
     branches: ['codex/mental-pro-paypal-manual-20261230']
-    paths: ['.github/workflows/mp-live.yml','scripts/test-mp-live.mjs','integrations/shop/operations*','scripts/test-operations.mjs']
+    paths: ['.github/workflows/mp-live.yml','scripts/test-mp-live.mjs','integrations/shop/operations*','scripts/test-operations.mjs','scripts/test-registry.mjs','integrations/shop/registry-worker.mjs']
 permissions:
   contents: read
 jobs:

@@ -160,7 +160,9 @@ export default {async fetch(req,bindings){
  if(req.method!=='POST'||url.pathname!=='/operations'||req.headers.get('Origin')!==env.ORIGIN||
   req.headers.get('Content-Type')!=='application/json')return reply(403,{error:'Accesso negato'});
  const key=env.OPERATOR_KEY;
- if(typeof key!=='string'||key.length<40||!env.LIMITER)return reply(503,{error:'Accesso non configurato'});
+ if(!env.LIMITER)return reply(503,{error:'Limitatore non disponibile'});
+ if(typeof key!=='string'||!key.length)return reply(503,{error:'Chiave operatore non configurata'});
+ if(key.length<40)return reply(503,{error:'La chiave configurata richiede almeno 40 caratteri'});
  if(!(await env.LIMITER.limit({key:req.headers.get('CF-Connecting-IP')||'unknown'})).success)return reply(429,{error:'Attendi e riprova'});
  const a=new TextEncoder().encode(req.headers.get('Authorization')||''),b=new TextEncoder().encode('Bearer '+key);
  if(a.length!==b.length||!crypto.subtle.timingSafeEqual(a,b))return reply(401,{error:'Accesso negato'});

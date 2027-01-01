@@ -7,7 +7,7 @@ test('manual registry and tracking',async()=>{
  const sql=new DatabaseSync(':memory:');
  for(const name of ['order-ledger','operations'])sql.exec(readFileSync(new URL('../integrations/shop/'+name+'.sql',import.meta.url),'utf8'));
  const DB={prepare:s=>({bind:(...args)=>({run:()=>sql.prepare(s).run(...args),all:()=>({results:sql.prepare(s).all(...args)}),first:()=>sql.prepare(s).get(...args)})}),batch:arr=>arr.map(x=>x.run())};
- const env={DB,MERCHANT:'TESTMERCHANT',MODE:'live',ORIGIN:'https://shop.example.org',REGISTER:'enabled',NOTIFY:'enabled',BREVO_API_KEY:'fixture'};
+ const env={DB,MERCHANT:'TESTMERCHANT',MODE:'live',ORIGIN:'https://mental-pro-ordini.mentalpro.workers.dev',REGISTER:'enabled',NOTIFY:'enabled',BREVO_API_KEY:'fixture'};
  const action={action:'register',id:'order1',recipient:'Test',address:'Fixture',email:'test@example.org',shipping:0,items:[{id:'mp-3',quantity:1}]};
  const req=new Request(env.ORIGIN+'/operations',{method:'POST',headers:{Origin:env.ORIGIN,'Content-Type':'application/json'},body:JSON.stringify(action)});
  assert.equal((await worker.fetch(req,env)).status,503);

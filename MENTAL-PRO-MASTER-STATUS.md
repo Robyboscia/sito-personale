@@ -1,5 +1,16 @@
 # MENTAL PRO — registro master
 
+## 1 gennaio 2027 · Stato verificato
+
+- Newsletter attiva sul sito personale con PR #34. Conferma e benvenuto verificati sulla casella di prova.
+- PR #35 pubblicata su /mental-pro/carrello/ del sito personale. Controllo desktop e mobile sul dominio reale superato. La richiesta prepara un messaggio nel client email. Nessun ordine, pagamento o iscrizione automatica.
+- Il dominio mentalpro.it rimane separato. Prezzo singolo 47 euro più spedizione da confermare. Pacchetti da tre e sei rispettivamente 117 e 222 euro con spedizione inclusa.
+- Creato il database D1 mental-pro-ordini in UE. Tabelle remote e Worker ancora da distribuire. Nessun ordine reale registrato.
+- Pannello riservato e test nel branch di #33. La configurazione iniziale genera solo modalità sandbox con funzioni di scrittura disattivate. Il generatore scripts/build-orders-config.mjs richiede MP_D1_ID del database dedicato. Non versionare la configurazione generata. Applicare prima order-ledger.sql e poi operations.sql solo al database dedicato. Impostare OPERATOR_KEY come segreto casuale lungo almeno 40 caratteri e MERCHANT come identificativo ambiente. Non inserire mai le credenziali nel repository.
+- L'inserimento manuale di un ordine concordato richiede REGISTER. Le notifiche di servizio richiedono NOTIFY, BREVO_API_KEY e modalità live. Una risposta accepted prova la presa in carico, non la consegna. Per sending o review controllare Brevo prima di ritentare.
+- La spedizione richiede FULFILL e una ricevuta verificabile tramite PayPal. Nessun comando di incasso nel pannello. Da completare il collegamento al checkout quando sarà disponibile il conto idoneo. Verificare anche condizioni di vendita, identità del venditore e dati di spedizione prima dell'apertura.
+- Il testo seguente documenta lo stato storico.
+
 Aggiornato il 30 dicembre 2026 dopo verifica live della pagina Mental Pro e nuova esecuzione dei test offline. Registro tecnico del lavoro svolto nel repository, con distinzione tra prove documentate, test ripetuti in questa sessione e attività ancora dipendenti da accessi o decisioni.
 
 ## Stato sintetico

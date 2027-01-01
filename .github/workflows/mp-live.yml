@@ -1,0 +1,19 @@
+name: Mental Pro carrello pubblico
+on:
+  push:
+    branches: ['codex/mental-pro-paypal-manual-20261230']
+    paths: ['.github/workflows/mp-live.yml','scripts/test-mp-live.mjs','integrations/shop/operations*','scripts/test-operations.mjs']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --no-save --no-package-lock playwright@1.65.2
+      - run: npx playwright install --with-deps chromium
+      - run: node --test scripts/test-mp-live.mjs

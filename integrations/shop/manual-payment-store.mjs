@@ -12,6 +12,11 @@ export function openManualPaymentStore(path, {recipient}) {
     CREATE TABLE IF NOT EXISTS manual_orders (
       id TEXT PRIMARY KEY, snapshot TEXT NOT NULL, transaction_id TEXT UNIQUE
     );
+    CREATE TABLE IF NOT EXISTS manual_shipments (
+      order_id TEXT PRIMARY KEY REFERENCES manual_orders(id),
+      carrier TEXT NOT NULL, tracking TEXT NOT NULL, shipped_at INTEGER NOT NULL,
+      delivered_at INTEGER, UNIQUE(carrier,tracking)
+    );
     CREATE TABLE IF NOT EXISTS manual_events (
       seq INTEGER PRIMARY KEY, order_id TEXT NOT NULL UNIQUE REFERENCES manual_orders(id),
       kind TEXT NOT NULL CHECK(kind = 'payment.paid')
@@ -59,6 +64,35 @@ export function openManualPaymentStore(path, {recipient}) {
         save.run(JSON.stringify(next),next.paymentReference,id);
         event.run(id);
         return next;
+      });
+    },
+    // Internal operator calls only. Do not expose tracking on the buyer status route.
+    shipment(id,auth) {
+      if(auth?.operatorAuthenticated!==true) throw new Error('Trusted operator required');
+      return db.prepare('SELECT * FROM manual_shipments WHERE order_id=?').get(id) ?? null;
+    },
+    ship(id,{carrier,tracking},auth) {
+      if(auth?.operatorAuthenticated!==true) throw new Error('Trusted operator required');
+      if(typeof carrier!=='string'||typeof tracking!=='string'||
+         !/^[a-z0-9][a-z0-9 .-]{0,49}$/i.test(carrier)||!/^[a-z0-9_-]{4,80}$/i.test(tracking))
+        throw new Error('Invalid shipping details');
+      carrier=carrier.trim().toUpperCase();
+      return tx(()=>{
+        const row=select.get(id);
+        if(!row||JSON.parse(row.snapshot).status!=='paid_manual') throw new Error('Verified payment required');
+        const old=this.shipment(id,auth);
+        if(old && (old.carrier!==carrier||old.tracking!==tracking)) throw new Error('Conflicting shipment');
+        if(!old) db.prepare('INSERT INTO manual_shipments(order_id,carrier,tracking,shipped_at) VALUES(?,?,?,?)').run(id,carrier,tracking,Date.now());
+        return this.shipment(id,auth);
+      });
+    },
+    confirmDelivery(id,tracking,auth) {
+      if(auth?.operatorAuthenticated!==true) throw new Error('Trusted operator required');
+      return tx(()=>{
+        const row=this.shipment(id,auth);
+        if(!row||row.tracking!==tracking) throw new Error('Shipment mismatch');
+        if(row.delivered_at===null) db.prepare('UPDATE manual_shipments SET delivered_at=? WHERE order_id=?').run(Date.now(),id);
+        return this.shipment(id,auth);
       });
     },
     status(id) {

@@ -26,9 +26,17 @@ test('local checkout and operator confirmation end to end',async()=>{
   assert.equal((await post('confirm',{id,evidence},{...auth,Origin:'https://example.test'})).status,403);
   assert.equal((await post('confirm',{id,evidence:{...evidence,amountCents:1}},auth)).status,409);
   assert.equal((await (await post('order-status',{id})).json()).paymentConfirmed,false);
+  const parcel={id,carrier:'Test',tracking:'TEST_123',operatorAuthenticated:true};
+  assert.equal((await post('ship',parcel)).status,403);
+  assert.equal((await post('ship',parcel,auth)).status,409);
   assert.equal((await post('confirm',{id,evidence},auth)).status,200);
   assert.equal((await post('confirm',{id,evidence},auth)).status,200);
   assert.equal((await (await post('order-status',{id})).json()).paymentConfirmed,true);
+  assert.equal((await post('deliver',parcel,auth)).status,409);
+  assert.equal((await (await post('ship',parcel,auth)).json()).shipment,'shipped');
+  assert.equal((await post('deliver',parcel)).status,403);
+  assert.equal((await post('deliver',{...parcel,tracking:'OTHER'},auth)).status,409);
+  assert.equal((await (await post('deliver',parcel,auth)).json()).shipment,'delivered');
   assert.equal(store.eventsAfter().length,1);
  }finally{server.closeAllConnections();await new Promise(r=>server.close(r));store.close();}
 });

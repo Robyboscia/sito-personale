@@ -5,6 +5,17 @@ const key='mp-cart-v1';
 let saved=[];
 try{saved=readSavedCart(sessionStorage.getItem(key))}catch{}
 const items=catalog.map(p=>({id:p.id,quantity:saved.find(l=>l.id===p.id)?.quantity||0}));
+const choice=items.find(l=>l.id===location.hash.slice(1));
+if(choice){
+ if(!saved.length)choice.quantity=1;
+ else if(!choice.quantity){
+  const button=document.createElement('button');button.id='incoming';
+  button.textContent='Aggiungi alla selezione esistente · '+catalog.find(p=>p.id===choice.id).name;
+  button.onclick=()=>{if(!choice.quantity)choice.quantity=1;button.remove();render()};
+  el('products').prepend(button);
+ }
+ history.replaceState(null,'',location.pathname+location.search);
+}
 const rows=catalog.map((p,i)=>{
  const row=document.createElement('article');
  row.innerHTML='<div><strong>'+p.units+(p.units===1?' confezione':' confezioni')+'</strong><small>'+money(p.cents)+' · '+money(p.cents/p.units)+' cad.</small><small>'+(p.units===1?'Spedizione da confermare':'Spedizione gratuita inclusa')+'</small></div><div class="line"><button>−</button><output>0</output><button>+</button></div>';
@@ -34,6 +45,6 @@ function render(){
  el('request').href='mailto:info@drrobertoboscia.com?subject=Mental%20Pro%20-%20disponibilit%C3%A0&body='+encodeURIComponent(body);
  }else el('request').removeAttribute('href');
 }
-el('clear').onclick=()=>{items.forEach(l=>l.quantity=0);render()};
+el('clear').onclick=()=>{el('incoming')?.remove();items.forEach(l=>l.quantity=0);render()};
 el('print').onclick=()=>window.print();
 render();

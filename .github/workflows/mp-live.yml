@@ -14,7 +14,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node --test scripts/test-operations.mjs scripts/test-paypal-orders.mjs
+      - run: node --test scripts/test-registry.mjs scripts/test-operations.mjs scripts/test-paypal-orders.mjs
       - run: npm install --no-save --no-package-lock playwright@1.65.2 wrangler@4.50.0
       - run: MP_D1_ID=00000000-0000-0000-0000-000000000000 node scripts/build-orders-config.mjs
       - run: npx wrangler deploy --dry-run --config integrations/shop/wrangler.orders.json

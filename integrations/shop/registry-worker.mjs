@@ -29,7 +29,7 @@ function cartSummary(items) {
   return {lines, subtotal:lines.reduce((sum,p)=>sum+p.subtotal,0), units:lines.reduce((sum,p)=>sum+p.units*p.quantity,0), currency:'EUR', checkoutEnabled:false};
 }
 
-function panel(nonce){return `<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mental Pro · Ordini</title>
+export function panel(nonce){return `<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mental Pro · Ordini</title>
 <style nonce="${nonce}">*{box-sizing:border-box}body{font:16px/1.5 system-ui;background:#f2f4ef;color:#143040;max-width:980px;margin:auto;padding:20px}h1{font:2.5rem Georgia}section,article,details{background:white;border-radius:16px;margin:12px 0;padding:20px;overflow-wrap:anywhere}button,input,select{font:inherit;padding:10px;border:1px solid #789;border-radius:8px;max-width:100%;margin:5px}button{background:#123343;color:white;cursor:pointer}label{display:block}input{width:min(95%,420px)}summary{cursor:pointer;font-weight:bold}#status{font-weight:bold}small{color:#486358}</style>
 <h1>Mental Pro · Ordini</h1>
 <section id="login"><label>Chiave operatore <input type="password" id="key" autocomplete="off"></label><button id="enter">Accedi</button></section>
@@ -60,7 +60,7 @@ async function show(before){
  try{
  const {rows,mode}=await api({action:'list',before});
  el('login').hidden=true;main.hidden=false;
- el('status').textContent=(mode==='live'?'Registro manuale · pagamenti e invii sospesi':'Prova')+' · '+rows.length+' ordini nella pagina';
+ el('status').textContent=(mode==='live'?'Registro manuale · incassi sospesi':'Prova')+' · '+rows.length+' ordini nella pagina';
  el('orders').replaceChildren();el('next').hidden=rows.length<50;cursor=rows.at(-1)?.cursor;
  for(const r of rows){
  const a=document.createElement('article');
@@ -69,6 +69,21 @@ async function show(before){
  line(JSON.parse(r.items).map(i=>i.quantity+' × '+i.name).join(', '));
  line([r.recipient,r.address,r.email,r.carrier,r.tracking].filter(Boolean).join(' · '));
  if(r.notices)line('Email · '+r.notices);
+ if(r.email)button(a,'Prepara email di aggiornamento',()=>{
+  const text={awaiting_payment:'Abbiamo registrato la tua richiesta. Il pagamento risulta in attesa. Nessuna spedizione è stata avviata.',paid:'Pagamento verificato. Il tuo ordine è in preparazione.',shipped:'Spedizione affidata a '+r.carrier+'. Codice di tracciamento '+r.tracking+'.',delivered:'La consegna risulta registrata. Se non hai ricevuto il pacco, rispondi a questa email.'}[r.status];
+  if(!text)return;
+  const message=['Buongiorno,',text,'Riferimento '+r.id,...JSON.parse(r.items).map(i=>i.quantity+' × '+i.name),'Spedizione EUR '+(r.shipping/100).toFixed(2).replace('.',','),'Totale EUR '+(r.total/100).toFixed(2).replace('.',','),'Roberto Boscia'].join('\\r\\n');
+  location.href='mailto:'+encodeURIComponent(r.email).replace('%40','@')+'?subject='+encodeURIComponent('Aggiornamento ordine '+r.id)+'&body='+encodeURIComponent(message);
+ });
+ if(r.status==='paid')button(a,'Registra spedizione',()=>{
+  const carrier=prompt('Corriere');if(!carrier)return;
+  const tracking=prompt('Codice di tracciamento');
+  if(tracking&&confirm('Registrare la spedizione '+tracking+' per '+r.id+'?'))save({action:'ship',id:r.id,carrier,tracking});
+ });
+ if(r.status==='shipped')button(a,'Registra consegna',()=>{
+  const tracking=prompt('Inserisci il codice di tracciamento dopo la verifica della consegna');
+  if(tracking)save({action:'deliver',id:r.id,tracking});
+ });
  el('orders').append(a);
  }
  }catch(e){el('status').textContent=e.message}
@@ -76,7 +91,7 @@ async function show(before){
 async function save(data){try{await api(data);if(data.action==='register'){for(const k of ['ref','recipient','address','email','shipping'])el(k).value='';document.querySelector('details').open=false}await show()}catch(e){el('status').textContent=e.message;window.scrollTo(0,0)}}
 el('enter').onclick=()=>{key=el('key').value;el('key').value='';show()};
 el('reload').onclick=()=>show();el('next').onclick=()=>show(cursor);
-el('save').onclick=()=>{if(!el('shipping').value){el('status').textContent='Inserisci la spedizione concordata';return}
+el('save').onclick=()=>{if(!el('shipping').value||!el('shipping').checkValidity()){el('status').textContent='Inserisci la spedizione concordata';return}
 save({action:'register',id:el('ref').value.trim(),recipient:el('recipient').value,address:el('address').value,email:el('email').value,shipping:Math.round(Number(el('shipping').value)*100),items:[{id:el('pack').value,quantity:Number(el('qty').value)}]})};
 </script></html>`}
 
@@ -85,7 +100,7 @@ save({action:'register',id:el('ref').value.trim(),recipient:el('recipient').valu
 const clean=(value,max)=>typeof value==='string' && value.trim().length>0 && value.length<=max && !/[\x00-\x1f\x7f]/.test(value);
 const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY'};
 function reply(status,data){return Response.json(data,{status,headers})}
-async function operate(env,body,transport=fetch){
+export async function operate(env,body,transport=fetch){
  const db=env.DB;
  const q=(sql,...args)=>db.prepare(sql).bind(...args);
  const mode=env.MODE, merchant=env.MERCHANT;
@@ -117,10 +132,22 @@ async function operate(env,body,transport=fetch){
  }
  const order=await q(select+' AND o.id=?',mode,merchant,id).first();
  if(!order||!order.email)return reply(404,{error:'Ordine o recapito assente'});
- return reply(403,{error:'Incassi, spedizioni e invii sospesi'});
+ if(body.action==='ship'){
+  const {carrier,tracking}=body;
+  if(order.status!=='paid')return reply(409,{error:'Serve una ricevuta verificata'});
+  if(typeof carrier!=='string'||typeof tracking!=='string'||!/^[a-z0-9][a-z0-9 .-]{0,49}$/i.test(carrier)||!/^[a-z0-9_-]{4,80}$/i.test(tracking))return reply(400,{error:'Verifica corriere e codice'});
+  const row=await q("INSERT INTO mp_shipments(order_id,carrier,tracking) SELECT order_id,?,? FROM mp_receipts WHERE order_id=? AND merchant=? AND mode=? AND total=? AND currency='EUR' ON CONFLICT DO NOTHING RETURNING order_id",carrier.trim().toUpperCase(),tracking,id,merchant,mode,order.total).first();
+  return row?reply(200,{status:'shipped'}):reply(409,{error:'Verificare ricevuta o spedizione duplicata'});
+ }
+ if(body.action==='deliver'){
+  if(order.status!=='shipped'||body.tracking!==order.tracking)return reply(409,{error:'Consegna non verificata'});
+  const row=await q('UPDATE mp_shipments SET delivered_at=unixepoch() WHERE order_id=? AND tracking=? AND delivered_at IS NULL RETURNING order_id',id,body.tracking).first();
+  return row?reply(200,{status:'delivered'}):reply(409,{error:'Consegna già registrata'});
+ }
+ return reply(403,{error:'Incassi e invii automatici sospesi'});
 }
 export default {async fetch(req,bindings){
- const env={DB:bindings.DB,LIMITER:bindings.LIMITER,OPERATOR_KEY:bindings.OPERATOR_KEY,ORIGIN:'https://mental-pro-ordini.mentalpro.workers.dev',MERCHANT:'mental-pro',MODE:'live',REGISTER:'enabled',FULFILL:'disabled',NOTIFY:'disabled'};
+ const env={DB:bindings.DB,LIMITER:bindings.LIMITER,OPERATOR_KEY:bindings.OPERATOR_KEY,ORIGIN:'https://mental-pro-ordini.mentalpro.workers.dev',MERCHANT:'mental-pro',MODE:'live',REGISTER:'enabled',FULFILL:'manual',NOTIFY:'disabled'};
  const url=new URL(req.url);
  if(url.protocol!=='https:'||url.search||url.origin!==env.ORIGIN)return reply(403,{error:'Origine non abilitata'});
  if(req.method==='GET'&&url.pathname==='/health'){

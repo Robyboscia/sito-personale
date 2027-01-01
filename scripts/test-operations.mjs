@@ -1,0 +1,36 @@
+import {DatabaseSync} from 'node:sqlite';
+import {readFileSync} from 'node:fs';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import worker,{operate} from '../integrations/shop/operations.mjs';
+import {panel} from '../integrations/shop/operations-panel.mjs';
+test('operator only, no payment action, paid orders only, no duplicate notifications',async()=>{
+ const sql=new DatabaseSync(':memory:');
+ for(const name of ['order-ledger','operations'])sql.exec(readFileSync(new URL('../integrations/shop/'+name+'.sql',import.meta.url),'utf8'));
+ const DB={prepare:s=>({bind:(...args)=>({run:()=>sql.prepare(s).run(...args),all:()=>({results:sql.prepare(s).all(...args)}),first:()=>sql.prepare(s).get(...args)})}),batch:arr=>arr.map(x=>x.run())};
+ const env={DB,MERCHANT:'TESTMERCHANT',MODE:'live',ORIGIN:'https://shop.example.org',REGISTER:'enabled',NOTIFY:'enabled',BREVO_API_KEY:'fixture'};
+ const action={action:'register',id:'order1',recipient:'Test',address:'Fixture',email:'test@example.org',shipping:0,items:[{id:'mp-3',quantity:1}]};
+ const req=new Request(env.ORIGIN+'/operations',{method:'POST',headers:{Origin:env.ORIGIN,'Content-Type':'application/json'},body:JSON.stringify(action)});
+ assert.equal((await worker.fetch(req,env)).status,503);
+ assert.equal((await worker.fetch(req,{...env,OPERATOR_KEY:'x'.repeat(48),LIMITER:{limit:()=>({success:true})}})).status,401);
+ new Function(panel('test').split('<script nonce="test">')[1].split('</script>')[0]);
+ assert.equal((await operate({...env,REGISTER:''},action)).status,403);
+ assert.equal((await operate(env,{...action,shipping:100})).status,400);
+ assert.equal((await operate(env,action)).status,201);
+ await assert.rejects(operate(env,action));
+ const list=async()=> (await (await operate(env,{action:'list'})).json()).rows;
+ assert.equal((await list())[0].total,11700);
+ assert.equal((await operate(env,{action:'capture',id:'order1'})).status,403);
+ let calls=0;
+ const send=async()=>operate(env,{action:'notify',id:'order1',status:'paid'},async(url,opt)=>{
+ assert.equal(url,'https://api.brevo.com/v3/smtp/email');
+ assert.equal(JSON.parse(opt.body).to[0].email,action.email);
+ calls++;return Response.json({messageId:'fixture'},{status:201})});
+ assert.equal((await send()).status,409);
+ sql.exec("UPDATE mp_orders SET paypal_id='P12345'; INSERT INTO mp_receipts(order_id,mode,merchant,total,paypal_id,capture_id,currency) VALUES('order1','live','TESTMERCHANT',11700,'P12345','TESTREF','EUR')");
+ assert.equal((await send()).status,202);
+ assert.equal((await send()).status,409);
+ assert.equal(calls,1);
+ assert.equal((await list())[0].notices,'paid accepted');
+ sql.close();
+});

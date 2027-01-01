@@ -34,13 +34,20 @@ export function manualStagingServer({store,origin,operatorToken,shippingCents}) 
     res.writeHead(200,{'Content-Type':type,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex,nofollow','Referrer-Policy':'no-referrer'});return res.end(bytes);
    }
    if(req.method==='GET' && path==='/api/manual-test/status') return send(200,{enabled:true,mode:'test'});
-   if(req.method!=='POST' || !['/api/manual-test/checkout','/api/manual-test/order-status','/api/manual-test/confirm'].includes(path)) return send(404,{error:'Risorsa non trovata'});
+   if(req.method!=='POST' || !['/api/manual-test/checkout','/api/manual-test/order-status','/api/manual-test/confirm','/api/manual-test/ship','/api/manual-test/deliver'].includes(path)) return send(404,{error:'Risorsa non trovata'});
    if(req.headers.origin!==site.origin) return send(403,{error:'Origine non autorizzata'});
-   if(path.endsWith('/confirm') && !equal(req.headers.authorization,'Bearer '+operatorToken)) return send(403,{error:'Operatore non autorizzato'});
+   if(!['/api/manual-test/checkout','/api/manual-test/order-status'].includes(path) && !equal(req.headers.authorization,'Bearer '+operatorToken)) return send(403,{error:'Operatore non autorizzato'});
    if(req.headers['content-type']?.split(';')[0]!=='application/json') return send(415,{error:'Formato non supportato'});
    let input;try{input=await json(req);}catch{return send(400,{error:'Richiesta non valida'});}
    if(!uuid.test(input?.id??'')) return send(400,{error:'Ordine non valido'});
    if(path.endsWith('/order-status')){const status=store.status(input.id);return status?send(200,status):send(404,{error:'Ordine non trovato'});}
+   if(path.endsWith('/ship') || path.endsWith('/deliver')){
+    const operator={operatorAuthenticated:true};
+    const parcel=path.endsWith('/ship')
+      ?store.ship(input.id,{carrier:input.carrier,tracking:input.tracking},operator)
+      :store.confirmDelivery(input.id,input.tracking,operator);
+    return send(200,{orderId:input.id,shipment:parcel.delivered_at===null?'shipped':'delivered'});
+   }
    if(path.endsWith('/confirm')){
     const next=store.confirm(input.id,input.evidence,{operatorAuthenticated:true});
     return send(200,{orderId:next.id,status:next.status,paymentConfirmed:true});

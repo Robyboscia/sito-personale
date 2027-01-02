@@ -1,5 +1,13 @@
 # MENTAL PRO — registro master
 
+## 2 gennaio 2027 · Rilascio e autenticazione verificati
+
+Il pannello https://mental-pro-ordini.mentalpro.workers.dev/ ha aperto la sessione operatore e letto la prima pagina del registro, con zero ordini visibili. Una seconda scheda con campo vuoto ha ricevuto Accesso negato. Nessuna chiave registrata nel codice.
+
+La versione attiva del registro è integrations/shop/registry-worker.mjs al commit d975fa2. L’inserimento è manuale per ordini già concordati. Lo stato iniziale è in attesa. Non sono disponibili comandi di incasso. Le spedizioni richiedono una ricevuta verificata. Le comunicazioni ordine aprono una bozza nel client di posta. Nessun invio automatico per gli ordini.
+
+La route HTTPS esatta della homepage mentalpro.it usa landing-worker.mjs. Verificate le tre preselezioni 1, 3 e 6. La richiesta del carrello resta una bozza email facoltativa e non crea un ordine. I test GitHub Shop offline QA e Mental Pro carrello pubblico sono passati. Tracking e consegna verificati con dati di prova, senza transazioni o spedizioni reali. Restano sospesi gli incassi e il collaudo commerciale completo.
+
 ## 1 gennaio 2027 · Stato verificato
 
 - Newsletter attiva sul sito personale con PR #34. Conferma e benvenuto verificati sulla casella di prova.

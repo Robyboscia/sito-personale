@@ -1,6 +1,6 @@
 /* CookieConsent: no advertising/analytics scripts are loaded by this module.
    Future integrations must check acceptedCategory before injecting tracking tags. */
-import * as CookieConsent from 'https://cdn.jsdelivr.net/npm/vanilla-cookieconsent@3/dist/cookieconsent.esm.js';
+import * as CookieConsent from './vendor/cookieconsent-3.3.1/cookieconsent.esm.js';
 window.siteCookieConsent = CookieConsent;
 // Google Consent Mode v2: default to denied. Future Google tags must
 // be loaded only after this default has been established.

@@ -1,0 +1,24 @@
+name: Mental Pro carrello pubblico
+on:
+  push:
+    branches: ['codex/mental-pro-paypal-manual-20261230']
+    paths: ['.github/workflows/mp-live.yml','scripts/test-mp-live.mjs','integrations/shop/operations*','scripts/test-operations.mjs','scripts/test-registry.mjs','integrations/shop/registry-worker.mjs']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test scripts/test-registry.mjs scripts/test-operations.mjs scripts/test-paypal-orders.mjs
+      - run: npm install --no-save --no-package-lock playwright@1.65.2 wrangler@4.50.0
+      - run: MP_D1_ID=00000000-0000-0000-0000-000000000000 node scripts/build-orders-config.mjs
+      - run: npx wrangler deploy --dry-run --config integrations/shop/wrangler.orders.json
+      - run: npx wrangler d1 execute mental-pro-ordini --local --config integrations/shop/wrangler.orders.json --file integrations/shop/order-ledger.sql
+      - run: npx wrangler d1 execute mental-pro-ordini --local --config integrations/shop/wrangler.orders.json --file integrations/shop/operations.sql
+      - run: npx playwright install --with-deps chromium
+      - run: node --test scripts/test-mp-live.mjs

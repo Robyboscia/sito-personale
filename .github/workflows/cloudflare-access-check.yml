@@ -1,0 +1,29 @@
+name: Cloudflare staging access check
+on:
+  push:
+    branches: ['codex/mental-pro-paypal-manual-20261230']
+    paths: ['.github/workflows/cloudflare-access-check.yml']
+permissions: {}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    environment: mental-pro-staging
+    steps:
+      - name: Verify account and Workers API access (read only)
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$CLOUDFLARE_API_TOKEN" || ! "$CLOUDFLARE_ACCOUNT_ID" =~ ^[[:xdigit:]]{32}$ ]]; then
+            echo "::error::Configure the two environment secrets before verification."
+            exit 1
+          fi
+          response="$(curl --silent --show-error --fail --max-time 25 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts")"
+          if ! jq -e '.success == true and (.result | type == "array")' <<<"$response" >/dev/null; then
+            echo "::error::Cloudflare did not authorize the Workers list request."
+            exit 1
+          fi
+          echo "Cloudflare Workers read access verified. No Worker or DNS changed."
